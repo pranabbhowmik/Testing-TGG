@@ -1,0 +1,358 @@
+@import url("https://unpkg.com/leaflet@1.9.4/dist/leaflet.css");
+
+@import "./styles/Constants.css";
+html,
+body,
+#root {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  overflow-x: hidden;
+}
+
+.logo {
+  height: 6em;
+  padding: 1.5em;
+  will-change: filter;
+  transition: filter 300ms;
+}
+/* .table td,th{
+  text-align: start !important;
+} */
+.logo:hover {
+  filter: drop-shadow(0 0 2em #646cffaa);
+}
+
+.logo.react:hover {
+  filter: drop-shadow(0 0 2em #61dafbaa);
+}
+
+@keyframes logo-spin {
+  from {
+    transform: rotate(0deg);
+  }
+
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  a:nth-of-type(2) .logo {
+    animation: logo-spin infinite 20s linear;
+  }
+}
+
+.card {
+  padding: 2em;
+}
+
+.read-the-docs {
+  color: #888;
+}
+
+.login-container {
+  position: relative;
+  height: 100vh;
+  width: 100%;
+  overflow: hidden;
+}
+.mb-10 {
+  margin-bottom: 70px !important;
+}
+.fs-12 {
+  font-size: 12px !important;
+}
+.fs-9 {
+  font-size: 10px !important;
+}
+.badge {
+  font-size: 10px !important;
+}
+.fs-15 {
+  font-size: 15px !important;
+}
+
+.fs-13 {
+  font-size: 13px !important;
+}
+
+.fs-17 {
+  font-size: 17px !important;
+}
+
+.form-control-sm {
+  padding: 0.01rem 0.5rem !important;
+  font-size: 0.775rem !important;
+  line-height: 1.5;
+  border-radius: 0.2rem;
+}
+
+.form-select-sm {
+  font-size: 0.775rem !important;
+}
+
+.btn-sm {
+  font-size: 0.775rem !important;
+}
+
+.form-select:focus,
+.form-control:focus {
+  border-color: var(--form-border) !important;
+  outline: 0;
+  box-shadow: 0 0 0 0.25rem rgb(13 110 253 / 0%) !important;
+}
+
+.bx {
+  font-size: 13px;
+}
+
+.header-controls .btn:focus,
+.header-controls .btn:active {
+  outline: none;
+  box-shadow: none;
+}
+
+.dropdown-menu {
+  transition: none !important;
+  animation: none !important;
+}
+/* accordion */
+.accordion {
+  padding: 0px !important;
+}
+.accordion-button {
+  padding: 0.3rem !important;
+  background-color: var(--bg-primary) !important;
+  color: white !important;
+}
+.accordion-button:focus {
+  box-shadow: none !important;
+}
+.accordion-button::after {
+  background-image: var(--bs-accordion-btn-icon);
+  filter: brightness(0) invert(1); /* turn icon white */
+  font-size: 13px !important;
+}
+
+.accordion-button:not(.collapsed)::after {
+  background-image: var(--bs-accordion-btn-active-icon);
+  font-size: 10px !important;
+  filter: brightness(0) invert(1);
+}
+
+.bx-sm {
+  font-size: 1rem !important;
+}
+
+.icon-small {
+  font-size: 1.05rem !important;
+}
+
+.pagination {
+  color: var(--color-white) !important;
+}
+.pagination .page-link {
+  color: var(--color-primary) !important;
+}
+.pagination .page-link:focus {
+  box-shadow: none;
+}
+.active > .page-link,
+.page-link.active {
+  z-index: 3;
+  color: var(--color-white) !important;
+  background-color: var(--bg-primary) !important;
+  border-color: var(--border-color) !important;
+}
+
+/* selcet styles  */
+
+/* Wrapper control */
+.custom-select__control {
+  min-height: 30px !important;
+  height: 30px !important;
+  font-size: 12px !important;
+}
+
+/* Value container */
+.custom-select__value-container {
+  height: 30px !important;
+  padding: 0 6px !important;
+}
+
+/* Input text */
+.custom-select__input-container {
+  margin: 0 !important;
+  font-size: 12px !important;
+}
+
+/* Indicators (dropdown arrow, clear button, etc.) */
+.custom-select__indicators {
+  height: 30px !important;
+}
+
+/* Dropdown arrow */
+.custom-select__dropdown-indicator {
+  padding: 4px !important;
+}
+
+/* Options inside dropdown */
+.custom-select__option {
+  font-size: 12px !important;
+  padding: 6px 10px !important;
+}
+
+/* Dropdown menu */
+.custom-select__menu {
+  z-index: 9999 !important;
+}
+/* Pagination Button Group Styling */
+.btn-group .btn {
+  border: 1px solid var(--border-color);
+  color: var(--color-primary);
+  background-color: var(--color-white);
+  font-family: var(--font-primary);
+  font-size: var(--font-sm);
+  border-radius: var(--radius-sm);
+  transition: all 0.3s ease;
+}
+.btn-group .btn:hover {
+  border: 1px solid var(--border-color);
+}
+.btn-group .btn:hover:not(:disabled) {
+  background: var(--color-primary) !important;
+  color: var(--color-white) !important;
+  box-shadow: 0 2px 6px rgba(0, 169, 56, 0.25) !important;
+}
+
+.btn-group .btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+  border: 1px solid var(--color-primary);
+  color: var(--color-primary) !important;
+}
+
+.btn-group .btn.btn-primary {
+  background-color: var(--color-primary);
+  border-color: var(--color-primary);
+  color: var(--color-white);
+}
+
+.btn-group .btn-outline-secondary {
+  color: var(--text-muted);
+  border-color: var(--border-light);
+  background-color: var(--bg-light);
+}
+
+.pagination-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin-top: var(--space-md);
+}
+
+.app-footer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  width: 100%;
+  background: var(--bg-primary); /* Blue → Orange gradient */
+  color: white;
+  text-align: center;
+  padding: 12px 0;
+  /* font-size: 14px; */
+  /* font-weight: 500; */
+  letter-spacing: 0.5px;
+  box-shadow: 0 -2px 8px rgba(0, 0, 0, 0.15);
+  z-index: 1000;
+}
+
+.app-footer h5 {
+  margin: 0;
+  font-size: 14px;
+}
+
+/* Tooltip style for geofence names */
+.leaflet-tooltip.geofence-map-label {
+  background-color: red !important;
+  color: white !important;
+  border: none !important;
+  font-weight: 600;
+  font-size: 13px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.25);
+}
+
+/* Optional: remove the default small triangle pointer */
+.leaflet-tooltip-top::before,
+.leaflet-tooltip-bottom::before,
+.leaflet-tooltip-left::before,
+.leaflet-tooltip-right::before {
+  border: none !important;
+}
+/* Popup wrapper */
+.leaflet-popup-content-wrapper.design {
+  background: #ffffff;
+  border: 2px solid #00a303ff;
+  border-radius: 10px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.25);
+  font-family: "Poppins", sans-serif;
+  color: #333;
+  padding: 0;
+  width: fit-content !important; /* Auto width based on data */
+  max-width: 300px; /* Optional max limit */
+  transition: all 0.3s ease;
+}
+
+/* Content container */
+.popup-table {
+  padding: 5px 4px;
+}
+
+/* Table styling */
+.popup-table table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 14px;
+}
+
+/* Header cells */
+.popup-table th {
+  text-align: left;
+  color: #00a303ff;
+  font-weight: 600;
+  padding-right: 10px;
+  white-space: nowrap;
+}
+
+/* Data cells */
+.popup-table td {
+  text-align: left;
+  color: #333;
+  font-weight: 500;
+}
+
+/* Optional row spacing */
+.popup-table tr:not(:last-child) td,
+.popup-table tr:not(:last-child) th {
+  padding-bottom: 6px;
+}
+
+/* Popup tip color */
+.leaflet-popup-tip {
+  background: #ffffff;
+  border: 2px solid #00a303ff;
+}
+/* .card1{
+   border: 1px solid var(--color-primary);
+
+} */
+
+.leaflet-left {
+  z-index: 999 !important;
+}
+.table thead {
+  z-index: 999 !important;
+}

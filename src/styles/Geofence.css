@@ -1,0 +1,98 @@
+@import "../styles/Constants.css";
+
+.tabs-header {
+    background-color: var(--bg-primary);
+    border-bottom: 1px solid var(--border-color);
+    padding: 10px 15px;
+}
+
+.tab-item {
+    margin-right: 20px;
+    cursor: pointer;
+    padding-bottom: 5px;
+    position: relative;
+    font-weight: 500;
+}
+
+.tab-item.active {
+    color: var(--color-primary);
+    border-bottom: 2px solid var(--color-primary);
+}
+
+.sidebar-container {
+    background: #fff;
+    border-right: 1px solid #ddd;
+    overflow-y: auto;
+}
+.border-primary {
+    border-color: var(--color-primary) !important;
+}
+.resizer-line {
+    width: 4px;
+    background-color: #ccc;
+    cursor: col-resize;
+    position: relative;
+    z-index: 10;
+}
+.col-form-label {
+    font-size: 12px !important;
+}
+
+/* *  05 june 2025 */
+
+/* styles/Geofence.css or your global CSS */
+
+/* ... other styles ... */
+
+.geofence-map-label .leaflet-tooltip-content {
+    background-color: rgba(
+        255,
+        255,
+        255,
+        0.8
+    ) !important; /* Important to override leaflet default */
+    color: #333 !important;
+    border: 1px solid #777 !important;
+    padding: 3px 6px !important;
+    border-radius: 4px !important;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.3) !important;
+    font-size: 10px !important;
+    font-weight: bold !important;
+    white-space: nowrap !important;
+}
+
+/* Optional: Style for the tooltip arrow if you want to customize or hide it */
+.geofence-map-label.leaflet-tooltip-top:before,
+.geofence-map-label.leaflet-tooltip-bottom:before,
+.geofence-map-label.leaflet-tooltip-left:before,
+.geofence-map-label.leaflet-tooltip-right:before {
+    /* display: none; */ /* Uncomment to hide the arrow */
+    border-color: transparent !important; /* Example to hide arrow but keep structure */
+}
+
+/* Ensure Leaflet's default styling for tooltip arrows doesn't conflict harshly */
+.leaflet-tooltip-pane .leaflet-tooltip {
+    pointer-events: none; /* Tooltips usually shouldn't capture mouse events */
+}
+
+.compact-pagination .page-link {
+    padding: 4px 10px !important;
+    border-radius: 6px !important;
+    margin: 0 3px;
+    font-size: 13px;
+}
+
+.compact-pagination .page-item.active .page-link {
+    background-color: #0d6efd;
+    border-color: #0d6efd;
+    color: white;
+}
+
+.compact-pagination .page-link:hover {
+    background-color: #f1f1f1;
+}
+
+.compact-pagination .page-item.disabled .page-link {
+    opacity: 0.5;
+    cursor: not-allowed;
+}

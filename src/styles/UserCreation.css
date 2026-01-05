@@ -1,0 +1,152 @@
+@import url('./Constants.css');
+/* 
+.border-left-green {
+  border-left: 5px solid var(--border-color) !important ;
+}
+.password-popup {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  background: #fff;
+  border: 1px solid #ddd;
+  padding: 3px 8px;
+  border-radius: 5px;
+  font-size: 12px;
+  margin-top: 2px;
+  z-index: 10;
+  box-shadow: 0px 2px 6px rgba(0, 0, 0, 0.1);
+}
+
+.invalid-tooltip {
+  display: block;
+  position: absolute;
+  background: #dc3545;
+  color: white;
+  padding: 2px 6px;
+  font-size: 11px;
+  border-radius: 3px;
+  top: 100%;
+  left: 5px;
+  margin-top: 2px;
+} */
+
+
+
+
+/* *29 oct 2025 */
+
+/* Password Strength Indicator */
+
+/* 
+.password-strength-indicator {
+  font-size: 0.75rem;
+  font-weight: bold;
+  margin-top: 4px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  text-align: center;
+}
+
+.password-strength-indicator.poor {
+  color: #dc3545;
+  background-color: #f8d7da;
+}
+
+.password-strength-indicator.normal {
+  color: #ffc107;
+  background-color: #fff3cd;
+}
+
+.password-strength-indicator.good {
+  color: #0d6efd;
+  background-color: #cfe2ff;
+}
+
+.password-strength-indicator.strong {
+  color: #198754;
+  background-color: #d1e7dd;
+}
+
+
+.invalid-tooltip {
+  font-size: 0.75rem;
+} */
+
+
+
+/* * another way */
+
+
+
+/* Container for each form field to enable absolute positioning of tooltips */
+.form-field-container {
+  position: relative;
+  /* Add some bottom margin to give space for the tooltip to appear */
+  margin-bottom: 1.2rem; 
+}
+
+/* Custom tooltip for validation errors */
+.validation-tooltip {
+  position: absolute;
+  top: 100%; /* Position it right below the container */
+  left: 0;
+  z-index: 5;
+  display: block;
+  margin-top: 0.1rem;
+  padding: 0.25rem 0.5rem;
+  font-size: 0.75rem;
+  color: #dc3545;
+  /* background-color: #dc3545;  */
+  border-radius: 0.25rem;
+  width: 100%;
+}
+
+/* Custom password strength indicator with absolute positioning */
+.password-strength-indicator {
+  display: inline-flex;
+  align-items: center;
+  border-radius: 4px;
+  padding: 2px 6px;
+  font-size: 12px;
+  transition: all 0.3s ease;background-color: #d1e7dd;
+}
+
+.password-strength-indicator i {
+  font-size: 14px;
+  
+}
+
+
+/* Remove default Bootstrap invalid tooltip styles if they conflict */
+.form-control.is-invalid ~ .invalid-tooltip {
+  display: none;
+}
+
+
+
+/* Style for react-select when invalid */
+.react-select-container.is-invalid .react-select__control {
+  border-color: #dc3545;
+}
+
+
+.password-strength-indicator {
+  font-size: 11px;
+  margin-top: 3px;
+}
+.password-strength-indicator.weak {
+  color: #dc3545;
+}
+.password-strength-indicator.medium {
+  color: #ffc107;
+}
+.password-strength-indicator.strong {
+  color: #28a745;
+}
+@media (max-width: 767px) {
+  .responsive-export-btn {
+    flex: 1 1 100%;
+    margin-bottom: 0.5rem;
+    min-width: 180px;
+  }
+}

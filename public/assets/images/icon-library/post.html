@@ -1,0 +1,162 @@
+
+<!-- saved from url=(0043)https://hst-api.wialon.com/wialon/post.html -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8"></head><body>
+<script>
+
+(function(){
+
+var isChunkedTransmissionEnabled = false,
+    chunkedPrefix = 'posthtml:';
+
+var CHUNK_SIZE;
+
+var chunksQueue = [],
+    chunksIntervalId = 0;
+
+function postMessageStr(id, win, str, origin) {
+	if (!isChunkedTransmissionEnabled) {
+		win.postMessage(str, origin);
+		return;
+	}
+
+	var offset = 0,
+	    length = str.length;
+
+	var parts = [];
+
+	// Split `str` by CHUNK_SIZE blocks
+	while (offset < length) {
+		parts.push(str.slice(offset, offset + CHUNK_SIZE));
+		offset += CHUNK_SIZE;
+	}
+
+	var chunksCount = parts.length;
+
+	parts.forEach(function(part, i) {
+		// Chunk format:
+		//     `chunkedPrefix` `id` : `chunkIndex` : `chunksCount` : `data`
+
+		var chunkStr = [chunkedPrefix, id, ':', i, ':', chunksCount, ':', part].join('');
+
+		chunksQueue.push({
+			win: win,
+			str: chunkStr,
+			origin: origin
+		});
+	});
+
+	// Start chunks processing
+	if (!chunksIntervalId) {
+		chunksIntervalId = setInterval(processChunksQueue, 0);
+	}
+}
+
+function processChunksQueue() {
+	if (!chunksQueue.length) {
+		clearInterval(chunksIntervalId);
+		chunksIntervalId = 0;
+		return;
+	}
+
+	var chunk = chunksQueue.shift();
+
+	chunk.win.postMessage(chunk.str, chunk.origin);
+}
+
+/*
+* Listen all "postMessage" events
+*/
+function listener(event) {
+	if (!event)
+		return;
+
+	var data = null;
+	try {
+		data = JSON.parse(event.data);
+	} catch(e) {
+		try {
+			// Insecure
+			data = eval("(" + event.data + ")");
+		} catch (e) {
+			return;
+		}
+	}
+
+	if (!data || data.source != window.location.href)
+		return;
+	// ping request
+	if (!data.id) {
+		if (data.chunkedPrefix) {
+			chunkedPrefix = data.chunkedPrefix;
+		}
+		if (data.enableChunkedResult) {
+			isChunkedTransmissionEnabled = true;
+
+			CHUNK_SIZE = Math.floor(16777215 - (chunkedPrefix.length * 2) - 64 - 512); // 16mb (32 in UTF16) - (approximate header size) - random
+		}
+
+		var responseJson = "{\"id\": 0, \"source\":\"" + data.source + "\", \"error\": 0";
+		if (isChunkedTransmissionEnabled) responseJson += ", \"chunkedResult\": true";
+		responseJson += "}";
+
+		event.source.postMessage(responseJson, event.origin);
+		return;
+	}
+	// construct request 
+	var req;
+	// creating XMLHttpRequest object for Internet Explorer differs with creating object for other browsers. That's why this operation duplicates for compatibility
+	if (window.XMLHttpRequest)
+		req = new XMLHttpRequest();							// normal browser
+	else if (window.ActiveXObject)							// IE
+		try {
+			req = new ActiveXObject('Msxml2.XMLHTTP');		// different IE versions
+		} catch (e) {										// create
+			try {											// object different
+				req = new ActiveXObject('Microsoft.XMLHTTP');
+			} catch (e) {}
+		}
+	if (!req) {
+		postMessageStr(data.id, event.source, "{\"id\": " + data.id + ", \"source\":\"" + data.source + "\", \"error\": 1}", event.origin);
+		return;
+	}
+	//sending request with POST method and with compulsary pointing to handler file (true - asynchronous mode)
+	req.open("POST", data.url, true);
+	req.callEventOrigin = event.origin;
+	req.callEventSource = event.source;	
+	req.callId = data.id;
+	req.callUrl = data.url;
+	req.source = data.source;
+	req.onreadystatechange = function() {
+		// status OK
+		if (this.readyState == 4) {
+			if (this.status != 200 || this.getResponseHeader("Content-Type") != "application/json") {
+				postMessageStr(this.callId, this.callEventSource, "{\"id\":" + this.callId + ", \"source\":\"" + this.source + "\", \"error\": 1}", this.callEventOrigin);
+				return;
+			}
+			// getting function response in string
+			postMessageStr(this.callId, this.callEventSource, "{\"id\":" + this.callId + ", \"error\": 0, \"source\":\"" + this.source + "\", \"text\": " + this.responseText + "}", this.callEventOrigin);
+		}
+	};
+	// when using XMLHttpRequest object with POST method it is necessary to send additional header
+	req.setRequestHeader("Content-Type", "application/x-www-form-urlencoded");
+	// sending necessary parameters (several parameters separating with ampersand)
+	try {
+		req.send(data.params);
+	} catch(e) {
+		postMessageStr(data.id, event.source, "{\"id\":" + data.id + ", \"source\":\"" + data.source + "\", \"error\": 1}", event.origin);
+		return;
+	}
+}
+
+// bind event
+if (window.addEventListener)
+    window.addEventListener("message", listener, false);
+else
+    window.attachEvent("onmessage", listener);
+
+})();
+
+</script>
+
+
+</body></html>

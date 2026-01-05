@@ -1,0 +1,24 @@
+.footer{
+    background-color: #0d6efd;
+    color: white;
+    padding: 20px;
+    text-align: center;
+    position: fixed;
+    bottom: 0;
+    height: 50px;
+    width: 100%;
+  }
+  .footer a {
+    color: white;
+    text-decoration: none;
+    font-size: 15px !important;
+  }
+  .footer a:hover {
+    text-decoration: underline;
+  }
+  .fs-12{
+    font-size: 13px !important;
+  }
+  .fs-14{
+    font-size: 14px !important;
+  }

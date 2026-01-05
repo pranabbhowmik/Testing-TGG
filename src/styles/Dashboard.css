@@ -1,0 +1,1256 @@
+@import url(./Constants.css);
+/* Reset and Base Styles */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+.dashboard-container {
+    background: var(--bg-white);
+    min-height: 100vh;
+    width: 100%;
+    overflow-x: hidden;
+}
+/* ======= HEADER STYLING ======= */
+.dashboard-header {
+    background: var(--bg-white, #ffffff);
+    border-bottom: 1px solid var(--border-color, #e5e7eb);
+    padding: 16px 0;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+    backdrop-filter: blur(10px);
+    width: 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+}
+
+/* Layout Container */
+.header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 24px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap; /* helps in responsiveness */
+    gap: 12px;
+}
+
+/* Title Section */
+.header-title h1 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+    color: #363739;
+}
+
+.header-title p {
+    font-size: 0.95rem;
+    color: #6b7280;
+    margin: 4px 0 0;
+}
+
+/* Right-side actions */
+.header-actions {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Date badge */
+.date-display {
+    background: linear-gradient(90deg, #40d903, #186810);
+    color: #fff;
+    padding: 10px 18px;
+    border-radius: 30px;
+    font-weight: 600;
+    font-size: 0.85rem;
+    letter-spacing: 0.5px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.15);
+    backdrop-filter: blur(6px);
+    /* border: 1px solid rgba(255, 255, 255, 0.15); */
+    transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.date-display:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 12px #7ce054;
+}
+
+/* ======= RESPONSIVENESS ======= */
+
+/* Tablets */
+@media (max-width: 992px) {
+    .header-content {
+        flex-direction: column;
+        align-items: flex-start;
+        text-align: left;
+        gap: 8px;
+    }
+
+    .header-title h1 {
+        font-size: 1.4rem;
+    }
+
+    .header-title p {
+        font-size: 0.9rem;
+    }
+
+    .date-display {
+        align-self: flex-start;
+        font-size: 0.8rem;
+        padding: 8px 16px;
+    }
+}
+
+/* Mobile Phones */
+@media (max-width: 600px) {
+    .header-content {
+        padding: 0 16px;
+        gap: 6px;
+    }
+
+    .header-title h1 {
+        font-size: 1.2rem;
+    }
+
+    .header-title p {
+        font-size: 0.8rem;
+    }
+
+    .date-display {
+        font-size: 0.75rem;
+        padding: 6px 14px;
+        border-radius: 20px;
+        width: 100%;
+        text-align: center;
+    }
+}
+
+/* Main Content */
+.dashboard-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 24px;
+    width: 100%;
+}
+
+/* Quick Stats */
+.quick-stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+    width: 100%;
+}
+
+.stat-card {
+    background: var(--bg-white);
+    border: 1px solid #d3d3d5;
+    border-radius: 12px;
+    padding: 20px;
+    transition: all 0.2s ease;
+    cursor: pointer;
+    width: 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.stat-card:hover {
+    border-color: var(--color-primary);
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+}
+
+.stat-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    width: 100%;
+}
+
+.stat-icon {
+    width: 48px;
+    height: 48px;
+    border-radius: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 20px;
+}
+
+.stat-info {
+    flex: 1;
+}
+
+.stat-number {
+    font-size: 24px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.stat-label {
+    font-size: 14px;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+/* Colors for different status */
+.stat-card.total .stat-icon {
+    background: var(--bg-total);
+    color: var(--color-total);
+}
+.stat-card.online .stat-icon {
+    background: var(--bg-online);
+    color: var(--color-online);
+}
+.stat-card.offline .stat-icon {
+    background: var(--bg-offline);
+    color: var(--color-offline);
+}
+.stat-card.moving .stat-icon {
+    background: var(--bg-moving);
+    color: var(--color-moving);
+}
+.stat-card.parking .stat-icon {
+    background: var(--bg-parking);
+    color: var(--color-parking);
+}
+.stat-card.stopped .stat-icon {
+    background: var(--bg-stopped);
+    color: var(--color-stopped);
+}
+
+/* Main Grid Layout */
+.dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 400px;
+    gap: 24px;
+    margin-bottom: 32px;
+    width: 100%;
+}
+
+/* Left Column - Charts */
+.charts-section {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    width: 100%;
+}
+
+.chart-container {
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.chart-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 20px;
+    width: 100%;
+}
+
+.chart-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+}
+
+.chart-wrapper {
+    width: 100%;
+    height: 300px;
+    position: relative;
+}
+
+/* Right Column - Filters and Details */
+.sidebar {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    /* width: 100%; */
+}
+
+/* Filter Section */
+.filter-section {
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.filter-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: #111827;
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.period-tabs {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+.period-tab {
+    padding: 8px 12px;
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    background: var(--bg-white);
+    color: var(--text-muted);
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: center;
+    width: 100%;
+}
+
+.period-tab:hover {
+    border-color: var(--color-primary);
+    color: var(--color-primary);
+}
+
+.period-tab.active {
+    background: var(--bg-primary);
+    border-color: var(--color-primary);
+    color: var(--color-white);
+}
+
+.date-inputs {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 16px;
+    width: 100%;
+}
+
+.date-group {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    width: 100%;
+}
+
+.date-group label {
+    font-size: 12px;
+    font-weight: 500;
+    color: var(--text-muted);
+}
+
+.date-input {
+    padding: 8px 12px;
+    border: 1px solid var(--border-light);
+    border-radius: 6px;
+    font-size: 14px;
+    width: 100%;
+    background: var(--bg-white);
+}
+
+.date-input:focus {
+    outline: none;
+    border-color: var(--color-primary);
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.apply-btn {
+    width: 100%;
+    padding: 10px 16px;
+    background: var(--bg-primary);
+    color: #ffffff;
+    border: none;
+    border-radius: 8px;
+    font-size: 14px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: background 0.2s ease;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+}
+
+.apply-btn:hover {
+    background: var(--bg-primary);
+}
+
+.apply-btn:disabled {
+    background: #9ca3af;
+    cursor: not-allowed;
+}
+
+/* Trip Cards Grid */
+.trip-cards-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+}
+
+.trip-stat-card {
+    background: var(--bg-light);
+    border: 1px solid var(--border-light);
+    border-radius: 8px;
+    padding: 16px;
+    transition: all 0.2s ease;
+}
+
+.trip-stat-card:hover {
+    border-color: var(--border-color);
+    transform: translateY(-1px);
+}
+
+.trip-stat-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+}
+
+.trip-stat-info {
+    text-align: center;
+}
+
+.trip-stat-number {
+    font-size: 20px;
+    font-weight: 700;
+    color: #111827;
+    line-height: 1;
+    margin-bottom: 4px;
+}
+
+.trip-stat-label {
+    font-size: 12px;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+/* District List Container */
+.district-list-container {
+    background: var(--bg-white);
+    border: 1px solid var(--border-light);
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.district-list-container .filter-title {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 16px;
+    font-weight: 600;
+    color: #111827;
+    font-size: 16px;
+}
+
+.district-count {
+    font-size: 12px;
+    color: var(--text-muted);
+    font-weight: normal;
+    margin-left: auto;
+}
+
+.district-list-scroll {
+    max-height: 300px;
+    overflow-y: auto;
+    padding-right: 8px;
+}
+
+/* Custom scrollbar for district list */
+.district-list-scroll::-webkit-scrollbar {
+    width: 6px;
+}
+
+.district-list-scroll::-webkit-scrollbar-track {
+    background: var(--bg-light);
+    border-radius: 3px;
+}
+
+.district-list-scroll::-webkit-scrollbar-thumb {
+    background: var(--bg-light);
+    border-radius: 3px;
+}
+
+.district-list-scroll::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
+}
+
+.district-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-start;
+    padding: 12px 0;
+    border-bottom: 1px solid #f3f4f6;
+    width: 100%;
+}
+
+.district-item:last-child {
+    border-bottom: none;
+}
+
+.district-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+}
+
+.district-name {
+    font-weight: 500;
+    color: #111827;
+    font-size: 14px;
+    margin-bottom: 2px;
+}
+
+.district-vehicles {
+    font-size: 12px;
+    color: #6b7280;
+}
+
+.district-stats {
+    display: flex;
+    gap: 16px;
+    align-items: flex-start;
+    justify-content: flex-end;
+}
+
+.district-stat {
+    text-align: center;
+    min-width: 50px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.district-stat.online .district-number {
+    color: #f59e0b;
+    font-weight: 600;
+}
+
+.district-stat.offline .district-number {
+    color: #10b981;
+    font-weight: 600;
+}
+
+.district-number {
+    font-weight: 600;
+    font-size: 16px;
+    line-height: 1;
+    margin-bottom: 2px;
+}
+
+.district-label {
+    font-size: 11px;
+    color: #6b7280;
+    margin-top: 0;
+}
+
+/* District Trips Section */
+.district-trips-section {
+    background: #ffffff;
+    border: 1px solid #e5e7eb;
+    border-radius: 12px;
+    padding: 24px;
+    width: 100%;
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+    margin-top: 24px;
+}
+
+.section-header {
+    margin-bottom: 24px;
+}
+
+.section-title {
+    font-size: 18px;
+    font-weight: 600;
+    color: #111827;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-bottom: 4px;
+}
+
+.title-icon {
+    font-size: 20px;
+}
+
+.section-subtitle {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+/* Table Controls */
+.table-controls {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 16px;
+    gap: 16px;
+    flex-wrap: wrap;
+}
+
+.search-box {
+    position: relative;
+    flex: 1;
+    max-width: 300px;
+}
+
+.search-input {
+    width: 100%;
+    padding: 10px 40px 10px 12px;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    font-size: 14px;
+    background: #ffffff;
+    transition: all 0.2s ease;
+}
+
+.search-input:focus {
+    outline: none;
+    border-color: #3b82f6;
+    box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+}
+
+.search-icon {
+    position: absolute;
+    right: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #6b7280;
+}
+
+.table-stats {
+    font-size: 14px;
+    color: #6b7280;
+    font-weight: 500;
+}
+
+/* FIXED: Simple Table Container - No scrolling */
+.trips-table-container {
+    width: 100%;
+    border: 1px solid #e5e7eb;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #ffffff;
+}
+
+.table-loading {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding: 60px 20px;
+    color: #6b7280;
+    font-size: 14px;
+}
+
+/* FIXED: Simple Table Wrapper - No max-height, no overflow */
+.trips-table-wrapper {
+    width: 100%;
+    display: block;
+}
+
+/* FIXED: Main Table Structure with Perfect Column Alignment */
+.trips-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed; /* This ensures perfect column width matching */
+}
+
+/* FIXED: Table Header */
+.trips-table-header {
+    background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+}
+
+/* FIXED: Table Headers with exact widths */
+.table-header {
+    padding: 16px 12px;
+    font-size: 12px;
+    font-weight: 600;
+    color: #ffffff;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    text-align: center;
+    border-right: 1px solid rgba(255, 255, 255, 0.1);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 0.2s ease;
+    user-select: none;
+    position: relative;
+}
+
+.table-header:hover {
+    background: rgba(255, 255, 255, 0.1);
+}
+
+.table-header:last-child {
+    border-right: none;
+}
+
+.sort-indicator {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 10px;
+    opacity: 0.7;
+}
+
+.table-header.asc .sort-indicator::after {
+    content: "▲";
+}
+
+.table-header.desc .sort-indicator::after {
+    content: "▼";
+}
+
+/* FIXED: Exact column width definitions - These ensure perfect alignment */
+.table-header.serial-number {
+    width: 80px;
+}
+
+.table-header.district-column {
+    width: 200px;
+    text-align: left;
+}
+
+.table-header:nth-child(3) {
+    /* Total Trips */
+    width: 120px;
+}
+
+.table-header:nth-child(4) {
+    /* Running */
+    width: 100px;
+}
+
+.table-header:nth-child(5) {
+    /* Closed */
+    width: 100px;
+}
+
+.table-header:nth-child(6) {
+    /* On Time */
+    width: 100px;
+}
+
+.table-header:nth-child(7) {
+    /* Delayed */
+    width: 100px;
+}
+
+/* FIXED: Table Body - Regular table structure */
+.trips-table-body {
+    /* Normal table body - no special styling needed */
+}
+
+/* FIXED: Table Rows */
+.table-row {
+    border-bottom: 1px solid #f3f4f6;
+    transition: background-color 0.2s ease;
+}
+
+.table-row:hover {
+    background-color: #f8fafc;
+}
+
+.table-row:last-child {
+    border-bottom: none;
+}
+
+/* FIXED: Table Cells - EXACT SAME WIDTHS as headers */
+.table-cell {
+    padding: 16px 12px;
+    font-size: 14px;
+    color: #111827;
+    text-align: center;
+    border-right: 1px solid #f3f4f6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.table-cell:last-child {
+    border-right: none;
+}
+
+/* FIXED: Exact same width definitions as headers - THIS IS CRITICAL */
+.table-cell.serial-number {
+    width: 80px;
+    font-weight: 500;
+    color: #6b7280;
+}
+
+.table-cell.district-name {
+    width: 200px;
+    text-align: left;
+    font-weight: 500;
+}
+
+.table-cell.total-trips {
+    width: 120px;
+}
+
+.table-cell.running-trips {
+    width: 100px;
+}
+
+.table-cell.closed-trips {
+    width: 100px;
+}
+
+.table-cell.est-before {
+    width: 100px;
+}
+
+.table-cell.after-trips {
+    width: 100px;
+}
+
+.district-name-content {
+    padding: 8px 12px;
+    background: #f8fafc;
+    border-radius: 6px;
+    border-left: 3px solid #3b82f6;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Stat Badges */
+.stat-badge {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+    min-width: 40px;
+    max-width: 80px;
+    margin: 0 auto;
+}
+
+.stat-badge.primary {
+    background: #eff6ff;
+    color: #1d4ed8;
+    border: 1px solid #dbeafe;
+}
+
+.stat-badge.info {
+    background: #f0f9ff;
+    color: #0e7490;
+    border: 1px solid #e0f2fe;
+}
+
+.stat-badge.success {
+    background: #f0fdf4;
+    color: #15803d;
+    border: 1px solid #dcfce7;
+}
+
+.stat-badge.warning {
+    background: #fffbeb;
+    color: #a16207;
+    border: 1px solid #fef3c7;
+}
+
+.stat-badge.danger {
+    background: #fef2f2;
+    color: #b91c1c;
+    border: 1px solid #fecaca;
+}
+
+/* No Data Message */
+.no-data-message {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 60px 20px;
+    text-align: center;
+}
+
+.no-data-icon {
+    font-size: 48px;
+    margin-bottom: 16px;
+    opacity: 0.5;
+}
+
+.no-data-text {
+    font-size: 16px;
+    font-weight: 500;
+    color: #6b7280;
+    margin-bottom: 8px;
+}
+
+.no-data-subtext {
+    font-size: 14px;
+    color: #9ca3af;
+}
+
+/* Table Pagination */
+.table-pagination {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 16px 24px;
+    border-top: 1px solid #e5e7eb;
+    background: #f8fafc;
+}
+
+.pagination-info {
+    font-size: 14px;
+    color: #6b7280;
+}
+
+.pagination-controls {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+}
+
+.pagination-btn {
+    padding: 8px 12px;
+    border: 1px solid #e5e7eb;
+    background: #ffffff;
+    border-radius: 6px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: all 0.2s ease;
+    min-width: 40px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.pagination-btn:hover:not(:disabled):not(.ellipsis) {
+    background: #3b82f6;
+    color: #ffffff;
+    border-color: #3b82f6;
+}
+
+.pagination-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.pagination-btn.active {
+    background: #3b82f6;
+    color: #ffffff;
+    border-color: #3b82f6;
+}
+
+.pagination-btn.ellipsis {
+    cursor: default;
+    background: transparent;
+    border: none;
+}
+
+.pagination-btn.ellipsis:hover {
+    background: transparent;
+    color: #6b7280;
+}
+
+/* Responsive adjustments */
+@media (max-width: 1024px) {
+    .table-header.district-column,
+    .table-cell.district-name {
+        width: 150px;
+    }
+
+    /* Stack the main grid for tablets */
+    .dashboard-grid {
+        grid-template-columns: 1fr;
+        gap: 16px;
+    }
+
+    .sidebar {
+        order: 2; /* Sidebar after charts when stacked */
+    }
+
+    .charts-section {
+        order: 1;
+    }
+
+    /* Reduce padding for smaller screens */
+    .dashboard-content {
+        padding: 16px;
+    }
+
+    .chart-container,
+    .filter-section,
+    .district-list-container {
+        padding: 16px;
+    }
+
+    /* Adjust quick stats for tablets */
+    .quick-stats {
+        grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+        gap: 12px;
+    }
+
+    .stat-card {
+        padding: 16px;
+    }
+
+    .stat-number {
+        font-size: 20px;
+    }
+}
+
+@media (max-width: 768px) {
+    .district-trips-section {
+        padding: 16px;
+    }
+
+    .table-header {
+        padding: 12px 8px;
+        font-size: 11px;
+    }
+
+    .table-cell {
+        padding: 12px 8px;
+        font-size: 12px;
+    }
+
+    .table-header.district-column,
+    .table-cell.district-name {
+        width: 120px;
+    }
+
+    .district-name-content {
+        padding: 6px 8px;
+        font-size: 11px;
+    }
+
+    .stat-badge {
+        padding: 4px 8px;
+        font-size: 11px;
+        min-width: 35px;
+    }
+
+    /* Chart height reduction for tablets */
+    .chart-wrapper {
+        height: 250px;
+    }
+
+    /* District select full width */
+    .district-select-wrapper {
+        width: 100% !important;
+    }
+
+    /* Period tabs: 2 columns on tablets */
+    .period-tabs {
+        grid-template-columns: 1fr 1fr;
+    }
+
+    /* Trip cards: single column on tablets */
+    .trip-cards-grid {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    /* District list scroll height reduce */
+    .district-list-scroll {
+        max-height: 250px;
+    }
+
+    .district-stats {
+        gap: 12px;
+    }
+
+    .district-stat {
+        min-width: 45px;
+    }
+
+    .district-number {
+        font-size: 14px;
+    }
+
+    .district-label {
+        font-size: 10px;
+    }
+
+    .district-name {
+        font-size: 13px;
+    }
+
+    .district-vehicles {
+        font-size: 11px;
+    }
+}
+
+@media (max-width: 480px) {
+    .table-header.serial-number,
+    .table-cell.serial-number {
+        width: 60px;
+    }
+
+    .table-header.district-column,
+    .table-cell.district-name {
+        width: 100px;
+    }
+
+    .table-header:nth-child(3),
+    .table-cell.total-trips {
+        width: 80px;
+    }
+
+    .table-header:nth-child(4),
+    .table-header:nth-child(5),
+    .table-header:nth-child(6),
+    .table-header:nth-child(7),
+    .table-cell.running-trips,
+    .table-cell.closed-trips,
+    .table-cell.est-before,
+    .table-cell.after-trips {
+        width: 70px;
+    }
+
+    /* Mobile specific adjustments */
+    .dashboard-content {
+        padding: 12px;
+    }
+
+    .chart-container,
+    .filter-section,
+    .district-list-container {
+        padding: 12px;
+    }
+
+    /* Quick stats: 2 columns max on mobile */
+    .quick-stats {
+        grid-template-columns: repeat(2, 1fr);
+        gap: 8px;
+    }
+
+    .stat-card {
+        padding: 12px;
+    }
+
+    .stat-number {
+        font-size: 18px;
+    }
+
+    .stat-icon {
+        width: 40px;
+        height: 40px;
+        font-size: 16px;
+    }
+
+    /* Chart height for mobile */
+    .chart-wrapper {
+        height: 200px;
+    }
+
+    /* Date inputs: stack vertically */
+    .date-inputs {
+        grid-template-columns: 1fr;
+        gap: 8px;
+    }
+
+    /* Period tabs: single column */
+    .period-tabs {
+        grid-template-columns: 1fr;
+    }
+
+    .period-tab {
+        font-size: 12px;
+        padding: 10px;
+    }
+
+    /* Filter title smaller */
+    .filter-title {
+        font-size: 14px;
+    }
+
+    /* Keep district-item horizontal like desktop, but compact */
+    .district-item {
+        flex-direction: row;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 8px;
+        padding: 12px 0;
+    }
+
+    .district-info {
+        flex: 1;
+        min-width: 0; /* Allow shrinking */
+    }
+
+    .district-name {
+        font-size: 12px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        margin-bottom: 0;
+        line-height: 1.1;
+    }
+
+    .district-vehicles {
+        font-size: 10px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .district-stats {
+        display: flex;
+        flex-direction: row;
+        gap: 4px;
+        align-items: flex-start;
+        justify-content: flex-end;
+        min-width: 80px;
+    }
+
+    .district-stat {
+        min-width: 30px;
+        padding: 0;
+    }
+
+    .district-number {
+        font-size: 12px;
+        margin-bottom: 1px;
+    }
+
+    .district-label {
+        font-size: 8px;
+        margin-top: 0;
+        line-height: 1;
+    }
+
+    /* District list scroll full height on very small */
+    .district-list-scroll {
+        max-height: 200px;
+    }
+
+    /* Header padding smaller */
+    .dashboard-header {
+        padding: 12px 0;
+    }
+
+    .header-content {
+        padding: 0 12px;
+    }
+
+    /* Legend adjustments for small charts */
+    .chart-wrapper .legend {
+        font-size: 10px !important;
+    }
+}

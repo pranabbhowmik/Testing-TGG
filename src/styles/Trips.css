@@ -1,0 +1,307 @@
+/* Report Templates Styles */
+.reports-filter-base {
+    padding: 10px;
+    background: #fff;
+    border-radius: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+  }
+  
+  .box_RTjO {
+    box-sizing: border-box;
+  }
+  
+  .formGroup_T-ws {
+    margin-bottom: 12px;
+  }
+  
+  .formGroupBase_e9vY {
+    display: flex;
+    align-items: center;
+  }
+  
+  ._space-x-2 > * + * {
+    margin-left: 8px;
+  }
+  
+  .labelContainer_Sjmj {
+    min-width: 80px;
+  }
+  
+  .label_kTi7 {
+    font-size: 13px;
+    color: #333;
+    font-weight: 500;
+  }
+  
+  .control_mI9V {
+    flex: 1;
+  }
+  
+  .wui-select-container {
+    position: relative;
+    border: 1px solid #d1d5db;
+    border-radius: 4px;
+    background: #fff;
+  }
+  
+  .wui-input {
+    width: 100%;
+    padding: 4px 8px;
+    border: none;
+    outline: none;
+    background: transparent;
+    font-size: 13px;
+    height: 26px;
+    line-height: 26px;
+  }
+  
+  .vtb._truncate {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  
+  ._w-full {
+    width: 100%;
+  }
+  
+  .wui-icon-button {
+    background: none;
+    border: none;
+    cursor: pointer;
+    padding: 4px;
+    color: #6b7280;
+  }
+  
+  .icon-config:before {
+    content: "⚙";
+  }
+  
+  .reports-datetime {
+    margin-top: 15px;
+  }
+  
+  .wui-segmented-control {
+    display: flex;
+    border-radius: 4px;
+    overflow: hidden;
+    border: 1px solid #d1d5db;
+  }
+  
+  .wui-segmented-control input[type="radio"] {
+    position: absolute;
+    opacity: 0;
+  }
+  
+  .wui-segmented-control label {
+    flex: 1;
+    text-align: center;
+    padding: 4px 8px;
+    cursor: pointer;
+    font-size: 13px;
+    background: #fff;
+    color: #4b5563;
+  }
+  
+  .wui-segmented-control input[type="radio"]:checked + label {
+    background: #3b82f6;
+    color: #fff;
+  }
+  
+  .reports-filter-actions {
+    margin-top: 15px;
+    padding-top: 10px;
+    border-top: 1px solid #e5e7eb;
+  }
+  
+  .wui-button {
+    padding: 6px 12px;
+    border-radius: 4px;
+    border: 1px solid #d1d5db;
+    background: #fff;
+    cursor: pointer;
+    font-size: 13px;
+  }
+  
+  .wui-button-primary {
+    background: #3b82f6;
+    color: #fff;
+    border-color: #3b82f6;
+  }
+  
+  ._min-w-button {
+    min-width: 80px;
+  }
+  
+  /* Accordion Styles */
+  .wui-accordion {
+    border: 1px solid #e5e7eb;
+    border-radius: 4px;
+    overflow: hidden;
+  }
+  
+  .wui-accordion-header {
+    padding: 10px 15px;
+    background: #f9fafb;
+    border-bottom: 1px solid #e5e7eb;
+    cursor: pointer;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .wui-accordion-header.active {
+    background: #f3f4f6;
+  }
+  
+  .wui-accordion-primary {
+    font-weight: 500;
+    color: #111827;
+  }
+  
+  .icon-chevron {
+    transition: transform 0.2s;
+  }
+  
+  .wui-accordion-header.active .icon-chevron {
+    transform: rotate(180deg);
+  }
+  
+  .wui-accordion-content {
+    background: #fff;
+    overflow: auto;
+  }
+  
+  /* Report Templates List */
+  .report-templates-table {
+    border-collapse: collapse;
+    width: 100%;
+  }
+  
+  .list-table {
+    width: 100%;
+    border-collapse: collapse;
+  }
+  
+  .list-table tr.hover\:_bg-interactive:hover {
+    background-color: #f3f4f6;
+  }
+  
+  .reports-list-name {
+    padding: 8px 12px;
+    font-size: 13px;
+    color: #111827;
+  }
+  
+  .wui-input-search-container {
+    position: relative;
+  }
+  
+  .wui-input-search-container .icon-search {
+    position: absolute;
+    left: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #9ca3af;
+  }
+  
+  .wui-input-search {
+    padding-left: 28px;
+  }
+  
+  .wui-input-search-clear {
+    position: absolute;
+    right: 8px;
+    top: 50%;
+    transform: translateY(-50%);
+    cursor: pointer;
+    color: #9ca3af;
+  }
+  
+  /* Icons */
+  .wui-icon {
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+    color: #6b7280;
+    cursor: pointer;
+  }
+  
+  .icon-remove:before {
+    content: "×";
+  }
+  
+  .icon-copy:before {
+    content: "⎘";
+  }
+  
+  /* Checkbox Styles */
+  .checkboxContainer_RNRv {
+    position: relative;
+    display: inline-block;
+    width: 16px;
+    height: 16px;
+  }
+  
+  .checkbox_L3S- {
+    opacity: 0;
+    position: absolute;
+    width: 100%;
+    height: 100%;
+    cursor: pointer;
+  }
+  
+  .svgIcon_HLGv {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    border: 1px solid #d1d5db;
+    border-radius: 3px;
+    background: #fff;
+  }
+  
+  .checkbox_L3S-:checked + .svgIcon_HLGv {
+    background: #3b82f6;
+    border-color: #3b82f6;
+  }
+  
+  .checkmark_i2ZI {
+    fill: #fff;
+    opacity: 0;
+  }
+  
+  .checkbox_L3S-:checked + .svgIcon_HLGv .checkmark_i2ZI {
+    opacity: 1;
+  }
+  
+  /* Resizer Line */
+  .resizer-line {
+    width: 4px;
+    height: 100%;
+    background: #e5e7eb;
+    position: absolute;
+    right: 0;
+    top: 0;
+    cursor: col-resize;
+    z-index: 10;
+  }
+  
+  .resizer-line:hover {
+    background: #3b82f6;
+  }
+  
+  /* Report Result */
+  .report-result-start-info-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 100%;
+  }
+  
+  .report-result-start-info {
+    color: #6b7280;
+    font-size: 14px;
+    text-align: center;
+  }

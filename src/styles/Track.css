@@ -1,0 +1,104 @@
+@import url("../styles/Constants.css");
+
+.fs-12 {
+    font-size: 12px !important;
+}
+.fs-15 {
+    font-size: 15px !important;
+}
+.fs-13 {
+    font-size: 13px !important;
+}
+.fs-20 {
+    font-size: 20px !important;
+}
+/* --- Track Player Overlay Styles --- */
+
+/* Main container for the player overlay */
+.track-player-overlay {
+    position: absolute;
+    top: 15px;
+    right: 15px;
+    width: 360px; /* A compact width */
+    background-color: rgba(255, 255, 255, 0.9); /* Semi-transparent white */
+    border-radius: 8px;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* A more pronounced shadow */
+    z-index: 1001; /* Ensures it's above map controls */
+    backdrop-filter: blur(5px); /* Frosted glass effect */
+    border: 1px solid rgba(0, 0, 0, 0.1);
+    font-size: 0.85rem; /* Smaller base font size */
+    color: #333;
+}
+
+/* Header section of the player */
+.track-player-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 6px 12px;
+    border-bottom: 1px solid #e0e0e0;
+    background: var(--bg-primary);
+    border-top-left-radius: 8px;
+    border-top-right-radius: 8px;
+}
+
+/* Title styling */
+.track-player-header h5 {
+    margin: 0;
+    font-size: 0.8rem;
+    /* font-weight: 600; */
+    color: var(--color-white);
+}
+
+/* Main body/content area of the player */
+.track-player-body {
+    padding: 12px;
+}
+
+/* Paragraph styling for vehicle name and timestamp */
+.track-player-body p {
+    margin: 0;
+    padding: 0;
+    line-height: 1.4;
+}
+
+/* Specifically style the timestamp to be less prominent */
+.track-player-body p:nth-of-type(2) {
+    font-size: 0.8rem;
+    color: #555;
+    margin-bottom: 12px; /* Space above the slider */
+}
+
+/* Control buttons styling */
+.track-player-body .btn {
+    padding: 4px 8px; /* Smaller padding */
+    font-size: 1rem; /* Adjust icon size */
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* Custom styling for the progress bar (range input) */
+.track-player-body .form-range {
+    height: 0.5rem;
+    background: var(--bg-light);
+    padding: 0;
+    margin: 0;
+}
+
+.track-player-body .form-range::-webkit-slider-thumb {
+    width: 1rem;
+    height: 1rem;
+    margin-top: -0.25rem;
+    background-color: var(--bg-primary); /* Bootstrap primary blue */
+}
+
+.track-player-body .form-range::-moz-range-thumb {
+    width: 1rem;
+    height: 1rem;
+    background-color: var(--bg-primary);
+}
+
+.custom-div-icon img {
+    transition: transform 0.1s ease-out;
+}
