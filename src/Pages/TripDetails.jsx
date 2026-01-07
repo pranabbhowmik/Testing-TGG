@@ -1970,7 +1970,7 @@ const TripDetails = () => {
             if (districtRes.data && Array.isArray(districtRes.data)) {
                 setDistrictOptions(
                     districtRes.data.map((d) => ({
-                        value: d.id,
+                        value: d.code,
                         label: d.name,
                     }))
                 );
@@ -2140,6 +2140,32 @@ const TripDetails = () => {
 
     const totalItems = sortedSheets.length;
     const totalPages = Math.ceil(totalItems / limit);
+
+    const getPageNumbers = useMemo(() => {
+        const maxVisible = 5;
+        const pages = [];
+        if (totalPages <= maxVisible) {
+            // Show all pages if total <= maxVisible
+            for (let i = 1; i <= totalPages; i++) {
+                pages.push(i);
+            }
+        } else {
+            // Sliding window logic
+            let start = Math.max(1, page - Math.floor((maxVisible - 1) / 2));
+            let end = Math.min(totalPages, start + maxVisible - 1);
+
+            // Adjust start if needed to fit the window
+            if (end - start + 1 < maxVisible) {
+                start = Math.max(1, end - maxVisible + 1);
+            }
+
+            for (let i = start; i <= end; i++) {
+                pages.push(i);
+            }
+        }
+        return pages;
+    }, [page, totalPages]);
+
     const startItem = totalItems > 0 ? (page - 1) * limit + 1 : 0;
     const endItem = Math.min(page * limit, totalItems);
 
@@ -2895,48 +2921,119 @@ const TripDetails = () => {
                     </div>
 
                     {/* Pagination */}
-                    {!loading && totalItems > 0 && (
+                    {!loading && (
                         <div className="d-flex justify-content-between align-items-center mt-3">
                             <div className="text-muted fs-13">
-                                Showing {startItem} to {endItem} of {totalItems}{" "}
-                                entries
+                                {totalItems === 0
+                                    ? "No items"
+                                    : `Showing ${startItem} to ${endItem} of ${totalItems} entries`}
                             </div>
-                            <div className="d-flex justify-content-center">
-                                <div className="btn-group" role="group">
-                                    <button
-                                        className="btn btn-outline-primary btn-sm"
-                                        disabled={page === 1}
-                                        onClick={() => setPage((p) => p - 1)}
+                            {totalItems > 0 && (
+                                <div className="d-flex justify-content-center">
+                                    <div
+                                        className="btn-group"
+                                        role="group"
+                                        aria-label="Pagination Buttons"
                                     >
-                                        Previous
-                                    </button>
-                                    {Array.from({
-                                        length: Math.min(totalPages, 5),
-                                    }).map((_, i) => {
-                                        const pno = i + 1;
-                                        return (
+                                        <button
+                                            className="btn btn-outline-primary btn-sm"
+                                            disabled={page === 1}
+                                            onClick={() =>
+                                                setPage((p) =>
+                                                    Math.max(1, p - 1)
+                                                )
+                                            }
+                                        >
+                                            Previous
+                                        </button>
+                                        {[1, 2].map(
+                                            (pno) =>
+                                                pno <= totalPages && (
+                                                    <button
+                                                        key={pno}
+                                                        className={`btn btn-sm ${
+                                                            pno === page
+                                                                ? "btn-primary"
+                                                                : "btn-outline-primary"
+                                                        }`}
+                                                        onClick={() =>
+                                                            setPage(pno)
+                                                        }
+                                                    >
+                                                        {pno}
+                                                    </button>
+                                                )
+                                        )}
+                                        {totalPages > 4 && page > 3 && (
                                             <button
-                                                key={pno}
-                                                className={`btn btn-sm ${
-                                                    pno === page
-                                                        ? "btn-primary"
-                                                        : "btn-outline-primary"
-                                                }`}
-                                                onClick={() => setPage(pno)}
+                                                className="btn btn-outline-secondary btn-sm"
+                                                disabled
                                             >
-                                                {pno}
+                                                ...
                                             </button>
-                                        );
-                                    })}
-                                    <button
-                                        className="btn btn-outline-primary btn-sm"
-                                        disabled={page === totalPages}
-                                        onClick={() => setPage((p) => p + 1)}
-                                    >
-                                        Next
-                                    </button>
+                                        )}
+                                        {[...Array(totalPages)]
+                                            .map((_, i) => i + 1)
+                                            .filter(
+                                                (pno) =>
+                                                    pno > 2 &&
+                                                    pno < totalPages - 1 &&
+                                                    Math.abs(page - pno) <= 1
+                                            )
+                                            .map((pno) => (
+                                                <button
+                                                    key={pno}
+                                                    className={`btn btn-sm ${
+                                                        pno === page
+                                                            ? "btn-primary"
+                                                            : "btn-outline-primary"
+                                                    }`}
+                                                    onClick={() => setPage(pno)}
+                                                >
+                                                    {pno}
+                                                </button>
+                                            ))}
+                                        {totalPages > 4 &&
+                                            page < totalPages - 2 && (
+                                                <button
+                                                    className="btn btn-outline-secondary btn-sm"
+                                                    disabled
+                                                >
+                                                    ...
+                                                </button>
+                                            )}
+                                        {[totalPages - 1, totalPages].map(
+                                            (pno) =>
+                                                pno > 2 && (
+                                                    <button
+                                                        key={pno}
+                                                        className={`btn btn-sm ${
+                                                            pno === page
+                                                                ? "btn-primary"
+                                                                : "btn-outline-primary"
+                                                        }`}
+                                                        onClick={() =>
+                                                            setPage(pno)
+                                                        }
+                                                    >
+                                                        {pno}
+                                                    </button>
+                                                )
+                                        )}
+                                        <button
+                                            className="btn btn-outline-primary btn-sm"
+                                            disabled={page === totalPages}
+                                            onClick={() =>
+                                                setPage((p) =>
+                                                    Math.min(totalPages, p + 1)
+                                                )
+                                            }
+                                        >
+                                            Next
+                                        </button>
+                                    </div>
                                 </div>
-                            </div>
+                            )}
                         </div>
                     )}
                 </div>

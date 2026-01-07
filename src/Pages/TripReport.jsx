@@ -3841,7 +3841,7 @@ const TripReport = () => {
             const minZoom = 5;
             const maxZoom = 18;
             const minWidth = 3;
-            const maxWidth = tripDetails.width || 25;
+            const maxWidth = 10; // Reduced max width for better aesthetics
             if (zoom <= minZoom) return minWidth;
             if (zoom >= maxZoom) return maxWidth;
             const ratio = (zoom - minZoom) / (maxZoom - minZoom);
@@ -3866,16 +3866,21 @@ const TripReport = () => {
         const threshold = 0.1; // 100 meters
         const newStatuses = stops.map((stop) => ({
             ...stop,
-            reached: false,
+            reached:
+                stop.type === "source"
+                    ? true
+                    : stop.status === "completed"
+                    ? true
+                    : false,
             arrivalTime: null,
         }));
 
-        // Check historical messages
+        // Check historical messages for arrival times only for reached stops
         if (historicalMessages.length > 0) {
-            historicalMessages.forEach((msg) => {
+            for (const msg of historicalMessages) {
                 const pos = [msg.latitude, msg.longitude];
                 newStatuses.forEach((status) => {
-                    if (!status.reached) {
+                    if (status.reached && !status.arrivalTime) {
                         const dist = haversine(
                             pos[0],
                             pos[1],
@@ -3883,30 +3888,11 @@ const TripReport = () => {
                             status.lon
                         );
                         if (dist < threshold) {
-                            status.reached = true;
                             status.arrivalTime = msg.msg_timestamp;
                         }
                     }
                 });
-            });
-        }
-
-        // For live position if not completed
-        if (!isCompleted && livePosition) {
-            newStatuses.forEach((status) => {
-                if (!status.reached) {
-                    const dist = haversine(
-                        livePosition[0],
-                        livePosition[1],
-                        status.lat,
-                        status.lon
-                    );
-                    if (dist < threshold) {
-                        status.reached = true;
-                        status.arrivalTime = new Date().toISOString();
-                    }
-                }
-            });
+            }
         }
 
         // Source is always reached at created_at
@@ -3918,7 +3904,12 @@ const TripReport = () => {
         }
 
         setStopStatuses(newStatuses);
-    }, [stops, historicalMessages, livePosition, isCompleted, tripDetails]);
+
+        // Check if all delivery stops are completed to set isCompleted
+        const deliveries = stops.filter((s) => s.type === "delivery");
+        const allCompleted = deliveries.every((s) => s.status === "completed");
+        setIsCompleted(allCompleted);
+    }, [stops, historicalMessages, tripDetails]);
 
     useEffect(() => {
         computeStopStatuses();
@@ -4010,7 +4001,7 @@ const TripReport = () => {
                     route_duration: routeInfo.total_duration_hr * 3600, // Convert to seconds
                     eta: routes.eta || "N/A",
                     created_at: routes.created_at || new Date().toISOString(),
-                    width: routes.width || 25,
+                    width: 10, // Reduced default width for better aesthetics
                     stops: stops,
                     truckSheets: truckSheets,
                     total_distance_km: routeInfo.total_distance_km,
@@ -4130,18 +4121,6 @@ const TripReport = () => {
                         p.longitude,
                     ]);
                     setMessagesRoute(coords);
-
-                    // Determine if completed
-                    if (processed.length > 0) {
-                        const lastTime = new Date(
-                            processed[processed.length - 1].msg_timestamp
-                        );
-                        const now = new Date();
-                        if (now - lastTime > 3600000) {
-                            // 1 hour since last message
-                            setIsCompleted(true);
-                        }
-                    }
                 }
             } catch (err) {
                 console.error("Messages route error:", err);
@@ -4603,8 +4582,7 @@ const TripReport = () => {
               <tr><td style="font-weight: 600;">Ignition</td><td>${currentIgnition}</td></tr>
             </tbody>
           </table>
-        </div>
-      `;
+        </div>`;
             const popup = markerRef.current.getPopup();
             if (popup) {
                 popup.setContent(content);

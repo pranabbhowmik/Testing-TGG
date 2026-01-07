@@ -1373,7 +1373,7 @@ const Dashboard = () => {
         },
         {
             key: "trucksheetcount",
-            label: "Truckchit's",
+            label: "Trucksheets",
             value: vehicleStats.trucksheetcount,
             icon: "📋",
             type: "trucksheetcount",
