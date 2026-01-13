@@ -1029,6 +1029,8 @@ const VehicleRegistration = () => {
     });
     const [districtLoading, setDistrictLoading] = useState(false);
     const [dataLoaded, setDataLoaded] = useState(false);
+    const [loggedUser, setLoggedUser] = useState(null);
+    const [isAuthorized, setIsAuthorized] = useState(false);
     const isInitialMount = useRef(true);
 
     // Fetch vehicles function
@@ -1090,6 +1092,15 @@ const VehicleRegistration = () => {
             setLoading(true);
             setError("");
             const userData = JSON.parse(localStorage.getItem("userData"));
+            if (userData) {
+                setLoggedUser(userData);
+                const allowedRoles = ["admin", "oem", "oem-executive"];
+                const isAuthorized =
+                    userData.roles?.some((role) =>
+                        allowedRoles.includes(role.name.toLowerCase())
+                    ) || false;
+                setIsAuthorized(isAuthorized);
+            }
             const token = userData?.api_token;
             if (token) {
                 setApiToken(token);
@@ -1664,129 +1675,135 @@ const VehicleRegistration = () => {
                 )} */}
 
                 {/* Accordion Form */}
-                <div className="card1 shadow-sm border-0 mb-3">
-                    <div
-                        className="card-header py-2 px-3 bgs-primary d-flex justify-content-between align-items-center"
-                        style={{
-                            color: "#fff",
-                            fontWeight: "600",
-                            fontSize: "15px",
-                            borderTopLeftRadius: "6px",
-                            borderTopRightRadius: "6px",
-                        }}
-                    >
-                        <div>
-                            <i className="bx bx-car me-2"></i>
-                            {formData.id
-                                ? "Edit Vehicle"
-                                : "Register New Vehicle"}
+                {isAuthorized && (
+                    <div className="card1 shadow-sm border-0 mb-3">
+                        <div
+                            className="card-header py-2 px-3 bgs-primary d-flex justify-content-between align-items-center"
+                            style={{
+                                color: "#fff",
+                                fontWeight: "600",
+                                fontSize: "15px",
+                                borderTopLeftRadius: "6px",
+                                borderTopRightRadius: "6px",
+                            }}
+                        >
+                            <div>
+                                <i className="bx bx-car me-2"></i>
+                                {formData.id
+                                    ? "Edit Vehicle"
+                                    : "Register New Vehicle"}
+                            </div>
+                            <div className="fs-12 text-warning fw-bold">
+                                API Token:{" "}
+                                <span className="text-light">{apiToken}</span>
+                            </div>
                         </div>
-                        <div className="fs-12 text-warning fw-bold">
-                            API Token:{" "}
-                            <span className="text-light">{apiToken}</span>
-                        </div>
-                    </div>
-                    <div className="card-body p-3 bg-light rounded-bottom border-top">
-                        <div className="row g-3">
-                            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
-                                <label className="form-label fs-12 fw-bold">
-                                    Vehicle No{" "}
-                                    <span className="text-danger">*</span>
-                                </label>
-                                <input
-                                    name="vehicleNo"
-                                    className="form-control form-control-sm"
-                                    value={formData.vehicleNo}
-                                    onChange={handleInputChange}
-                                />
-                            </div>
-                            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
-                                <label className="form-label fs-12 fw-bold">
-                                    IMEI No{" "}
-                                    <span className="text-danger">*</span>
-                                </label>
-                                <input
-                                    name="imeiNo"
-                                    className="form-control form-control-sm"
-                                    value={formData.imeiNo}
-                                    onChange={handleInputChange}
-                                    minLength="15"
-                                />
-                            </div>
-                            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
-                                <label className="form-label fs-12 fw-bold">
-                                    Device Type{" "}
-                                    <span className="text-danger">*</span>
-                                </label>
-                                <Select
-                                    options={deviceTypeOptions}
-                                    value={
-                                        deviceTypeOptions.find(
-                                            (o) =>
-                                                o.value === formData.deviceType
-                                        ) || null
-                                    }
-                                    onChange={(opt) =>
-                                        handleSelectChange("deviceType", opt)
-                                    }
-                                    isClearable
-                                    placeholder="Select Device"
-                                    styles={customSelectStyles}
-                                />
-                            </div>
-                            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
-                                <label className="form-label fs-12 fw-bold">
-                                    District{" "}
-                                    <span className="text-danger">*</span>
-                                </label>
-                                <Select
-                                    options={districtNameOptions}
-                                    value={
-                                        formData.districtId
-                                            ? districtNameOptions.find(
-                                                  (o) =>
-                                                      o.value ===
-                                                      formData.districtId
-                                              )
-                                            : null
-                                    }
-                                    onChange={handleDistrictSelect}
-                                    isClearable
-                                    placeholder="Select District"
-                                    styles={customSelectStyles}
-                                />
-                            </div>
-                            <div className="col-12 col-sm-6 col-md-4 col-lg-2">
-                                <label className="form-label fs-12 fw-bold">
-                                    Phone Number{" "}
-                                    <span className="text-danger">*</span>
-                                </label>
-                                <input
-                                    name="phoneNumber"
-                                    className="form-control form-control-sm"
-                                    value={formData.phoneNumber}
-                                    onChange={handleInputChange}
-                                    maxLength="10"
-                                />
-                            </div>
-                            <div className="col-12 col-sm-6 col-md-4 col-lg-2 d-flex gap-1 align-items-end">
-                                <div className=" d-flex justify-content-start gap-2 mt-4 align-items-center">
-                                    <button
-                                        className="btn btn-primary btn-sm"
-                                        onClick={handleFormSubmit}
-                                        disabled={formLoading}
-                                    >
-                                        {formLoading
-                                            ? "Saving..."
-                                            : formData.id
-                                            ? "Update"
-                                            : "Register "}
-                                    </button>
+                        <div className="card-body p-3 bg-light rounded-bottom border-top">
+                            <div className="row g-3">
+                                <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+                                    <label className="form-label fs-12 fw-bold">
+                                        Vehicle No{" "}
+                                        <span className="text-danger">*</span>
+                                    </label>
+                                    <input
+                                        name="vehicleNo"
+                                        className="form-control form-control-sm"
+                                        value={formData.vehicleNo}
+                                        onChange={handleInputChange}
+                                    />
+                                </div>
+                                <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+                                    <label className="form-label fs-12 fw-bold">
+                                        IMEI No{" "}
+                                        <span className="text-danger">*</span>
+                                    </label>
+                                    <input
+                                        name="imeiNo"
+                                        className="form-control form-control-sm"
+                                        value={formData.imeiNo}
+                                        onChange={handleInputChange}
+                                        minLength="15"
+                                    />
+                                </div>
+                                <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+                                    <label className="form-label fs-12 fw-bold">
+                                        Device Type{" "}
+                                        <span className="text-danger">*</span>
+                                    </label>
+                                    <Select
+                                        options={deviceTypeOptions}
+                                        value={
+                                            deviceTypeOptions.find(
+                                                (o) =>
+                                                    o.value ===
+                                                    formData.deviceType
+                                            ) || null
+                                        }
+                                        onChange={(opt) =>
+                                            handleSelectChange(
+                                                "deviceType",
+                                                opt
+                                            )
+                                        }
+                                        isClearable
+                                        placeholder="Select Device"
+                                        styles={customSelectStyles}
+                                    />
+                                </div>
+                                <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+                                    <label className="form-label fs-12 fw-bold">
+                                        District{" "}
+                                        <span className="text-danger">*</span>
+                                    </label>
+                                    <Select
+                                        options={districtNameOptions}
+                                        value={
+                                            formData.districtId
+                                                ? districtNameOptions.find(
+                                                      (o) =>
+                                                          o.value ===
+                                                          formData.districtId
+                                                  )
+                                                : null
+                                        }
+                                        onChange={handleDistrictSelect}
+                                        isClearable
+                                        placeholder="Select District"
+                                        styles={customSelectStyles}
+                                    />
+                                </div>
+                                <div className="col-12 col-sm-6 col-md-4 col-lg-2">
+                                    <label className="form-label fs-12 fw-bold">
+                                        Phone Number{" "}
+                                        <span className="text-danger">*</span>
+                                    </label>
+                                    <input
+                                        name="phoneNumber"
+                                        className="form-control form-control-sm"
+                                        value={formData.phoneNumber}
+                                        onChange={handleInputChange}
+                                        maxLength="10"
+                                    />
+                                </div>
+                                <div className="col-12 col-sm-6 col-md-4 col-lg-2 d-flex gap-1 align-items-end">
+                                    <div className=" d-flex justify-content-start gap-2 mt-4 align-items-center">
+                                        <button
+                                            className="btn btn-primary btn-sm"
+                                            onClick={handleFormSubmit}
+                                            disabled={formLoading}
+                                        >
+                                            {formLoading
+                                                ? "Saving..."
+                                                : formData.id
+                                                ? "Update"
+                                                : "Register "}
+                                        </button>
+                                    </div>
                                 </div>
                             </div>
                         </div>
                     </div>
-                </div>
+                )}
 
                 {/* Filters */}
                 <div className="row g-2 mb-3 p-3 bg-light rounded border d-flex">

@@ -3733,17 +3733,20 @@ const pad2 = (n) => String(n).padStart(2, "0");
 
 const formatDisplayDateTime = (s) => {
     if (!s) return "N/A";
-    const d = new Date(s);
-    if (isNaN(d)) return "N/A";
-    const year = d.getFullYear();
-    const yy = String(year % 100).padStart(2, "0");
+    // Normalize: replace space with T if needed
+    const normalized = s.includes("T") ? s : s.replace(" ", "T");
+
+    const d = new Date(normalized);
+    if (isNaN(d.getTime())) return "N/A";
+
+    const yy = String(d.getFullYear() % 100).padStart(2, "0");
     const month = pad2(d.getMonth() + 1);
     const date = pad2(d.getDate());
     const hours = d.getHours();
     const minutes = pad2(d.getMinutes());
     const ampm = hours >= 12 ? "PM" : "AM";
     const displayHours = hours % 12 || 12;
-    return `${date}-${month}-${yy} ${displayHours}:${minutes}${ampm}`;
+    return `${date}-${month}-${yy} ${displayHours}:${minutes} ${ampm}`;
 };
 
 const API_BASE_URL = "https://vltsfs.wb.gov.in/vflsservice/api";
