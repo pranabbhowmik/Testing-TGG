@@ -724,6 +724,23 @@ L.Icon.Default.mergeOptions({
     shadowUrl: "https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png",
 });
 
+// --- Custom Debounce Hook ---
+function useDebounce(value, delay = 500) {
+    const [debouncedValue, setDebouncedValue] = useState(value);
+
+    useEffect(() => {
+        const handler = setTimeout(() => {
+            setDebouncedValue(value);
+        }, delay);
+
+        return () => {
+            clearTimeout(handler);
+        };
+    }, [value, delay]);
+
+    return debouncedValue;
+}
+
 // --- Utility Functions ---
 const debounce = (func, delay) => {
     let timeout;
@@ -767,13 +784,8 @@ const MapTypeControl = ({ onMapTypeChange }) => {
     useEffect(() => {
         const div = L.DomUtil.create(
             "div",
-            "leaflet-control leaflet-control-custom"
+            "leaflet-control leaflet-control-custom",
         );
-        // div.style.backgroundColor = "white";
-        // div.style.padding = "5px";
-        // // div.style.width = "30px";
-        // div.style.border = "2px solid rgba(0,0,0,0.2)";
-        // div.style.borderRadius = "5px";
         div.innerHTML =
             '<span style="cursor:pointer; font-size:1rem; background-color:#ffffff; border:2px solid rgba(0,0,0,0.2); border-radius:5px; padding:4px;">🗺️</span>';
 
@@ -846,7 +858,7 @@ const Geofence = () => {
     const [page, setPage] = useState(1);
     const [totalPages, setTotalPages] = useState(1);
     const [totalItems, setTotalItems] = useState(0);
-    const limit = 20; // 20 items per page
+    const limit = 20;
 
     // UI State
     const [isSidebarVisible, setIsSidebarVisible] = useState(true);
@@ -857,6 +869,9 @@ const Geofence = () => {
     const mapRef = useRef(null);
     const [mapKey, setMapKey] = useState(Date.now());
 
+    // Debounce the search term
+    const debouncedSearchTerm = useDebounce(searchTerm, 500);
+
     // --- Data Fetching ---
     const fetchGeofenceData = useCallback(
         async (pageNum = 1, search = "") => {
@@ -866,7 +881,7 @@ const Geofence = () => {
                     ? `&centerName=${encodeURIComponent(search)}`
                     : "";
                 const response = await api.get(
-                    `geofence/list?page=${pageNum}&page_size=${limit}${searchParam}`
+                    `geofence/list?page=${pageNum}&page_size=${limit}${searchParam}`,
                 );
 
                 if (
@@ -876,7 +891,7 @@ const Geofence = () => {
                 ) {
                     const formattedGeofences = response.data.data.map(
                         (item) => ({
-                            id: item.id,
+                            id: item.centerId,
                             name: item.centerName,
                             centerType: item.centerType,
                             lat: parseFloat(item.latitude),
@@ -886,16 +901,14 @@ const Geofence = () => {
                             village: item.village,
                             district: item.district,
                             enabled: item.status === "Active",
-                        })
+                        }),
                     );
 
                     setGeofences(formattedGeofences);
-
-                    // Set pagination info
                     setTotalItems(
                         response.data.totalCount ||
                             response.data.total ||
-                            formattedGeofences.length
+                            formattedGeofences.length,
                     );
                     setTotalPages(
                         Math.max(
@@ -903,14 +916,14 @@ const Geofence = () => {
                             Math.ceil(
                                 (response.data.totalCount ||
                                     response.data.total ||
-                                    formattedGeofences.length) / limit
-                            )
-                        )
+                                    formattedGeofences.length) / limit,
+                            ),
+                        ),
                     );
                     setPage(pageNum);
                 } else {
                     toast.error(
-                        "Failed to fetch geofence data: Invalid response format."
+                        "Failed to fetch geofence data: Invalid response format.",
                     );
                     setGeofences([]);
                     setTotalItems(0);
@@ -921,7 +934,7 @@ const Geofence = () => {
                 toast.error(
                     err.response?.data?.message ||
                         err.message ||
-                        "Failed to fetch geofences"
+                        "Failed to fetch geofences",
                 );
                 setGeofences([]);
                 setTotalItems(0);
@@ -930,20 +943,17 @@ const Geofence = () => {
                 setLoading(false);
             }
         },
-        [limit]
+        [limit],
     );
 
-    // Fetch data on mount and when searchTerm changes (reset to page 1)
+    // Fetch when debounced search term changes or on mount
     useEffect(() => {
         setPage(1);
-        fetchGeofenceData(1, searchTerm);
-    }, [searchTerm, fetchGeofenceData]);
+        fetchGeofenceData(1, debouncedSearchTerm);
+    }, [debouncedSearchTerm, fetchGeofenceData]);
 
-    // --- No client-side filtering needed anymore; server handles it ---
-    // Use geofences directly as the "filtered" results from server
     const filteredGeofences = geofences;
 
-    console.log("Filtered Geofences:", filteredGeofences);
     // --- Handlers ---
     const handleTabChange = (tab) => setActiveTab(tab);
 
@@ -979,7 +989,7 @@ const Geofence = () => {
                 startLeftPercent + (dx / containerWidth) * 100;
             newLeftWidthPercent = Math.max(
                 34,
-                Math.min(42, newLeftWidthPercent)
+                Math.min(42, newLeftWidthPercent),
             );
             setLeftWidth(newLeftWidthPercent);
         };
@@ -1001,11 +1011,11 @@ const Geofence = () => {
         const checked = e.target.checked;
         if (checked) {
             const toAdd = filteredGeofences.filter(
-                (gf) => !selectedIds.has(gf.id)
+                (gf) => !selectedIds.has(gf.id),
             );
             if (toAdd.length > 0) {
                 setSelectedIds(
-                    (prev) => new Set([...prev, ...toAdd.map((g) => g.id)])
+                    (prev) => new Set([...prev, ...toAdd.map((g) => g.id)]),
                 );
                 setSelectedGeofencesData((prev) => [...prev, ...toAdd]);
             }
@@ -1020,7 +1030,7 @@ const Geofence = () => {
                     return newSet;
                 });
                 setSelectedGeofencesData((prev) =>
-                    prev.filter((g) => !toRemoveIds.includes(g.id))
+                    prev.filter((g) => !toRemoveIds.includes(g.id)),
                 );
             }
         }
@@ -1032,7 +1042,7 @@ const Geofence = () => {
             if (newSet.has(id)) {
                 newSet.delete(id);
                 setSelectedGeofencesData((prevData) =>
-                    prevData.filter((g) => g.id !== id)
+                    prevData.filter((g) => g.id !== id),
                 );
                 return newSet;
             } else {
@@ -1125,7 +1135,6 @@ const Geofence = () => {
                             />
                         </th>
                         <th>S.No</th>
-
                         <th>Center Name</th>
                         <th>Center ID</th>
                         <th>Center Type</th>
@@ -1158,7 +1167,6 @@ const Geofence = () => {
                                 />
                             </td>
                             <td>{(page - 1) * limit + index + 1}</td>
-
                             <td>{gf.name}</td>
                             <td>{gf.id}</td>
                             <td>{gf.centerType}</td>
@@ -1170,8 +1178,6 @@ const Geofence = () => {
                 </tbody>
             </table>
 
-            {/* Pagination */}
-
             {totalItems > 0 && (
                 <div className="d-flex justify-content-between align-items-center p-2 border-top bg-white">
                     <div className="text-muted fs-12">
@@ -1180,16 +1186,16 @@ const Geofence = () => {
 
                     <div>
                         <ul className="pagination pagination-sm mb-0 compact-pagination">
-                            {/* Prev */}
                             <li
-                                className={`page-item ${
-                                    page === 1 ? "disabled" : ""
-                                }`}
+                                className={`page-item ${page === 1 ? "disabled" : ""}`}
                             >
                                 <button
                                     className="page-link"
                                     onClick={() =>
-                                        fetchGeofenceData(page - 1, searchTerm)
+                                        fetchGeofenceData(
+                                            page - 1,
+                                            debouncedSearchTerm,
+                                        )
                                     }
                                     disabled={page === 1}
                                 >
@@ -1197,30 +1203,28 @@ const Geofence = () => {
                                 </button>
                             </li>
 
-                            {/* First Page */}
                             <li
-                                className={`page-item ${
-                                    page === 1 ? "active" : ""
-                                }`}
+                                className={`page-item ${page === 1 ? "active" : ""}`}
                             >
                                 <button
                                     className="page-link"
                                     onClick={() =>
-                                        fetchGeofenceData(1, searchTerm)
+                                        fetchGeofenceData(
+                                            1,
+                                            debouncedSearchTerm,
+                                        )
                                     }
                                 >
                                     1
                                 </button>
                             </li>
 
-                            {/* Left Dots */}
                             {page > 3 && (
                                 <li className="page-item disabled">
                                     <span className="page-link">...</span>
                                 </li>
                             )}
 
-                            {/* Middle Page (current page) */}
                             {page !== 1 && page !== totalPages && (
                                 <li className="page-item active">
                                     <button className="page-link">
@@ -1229,26 +1233,22 @@ const Geofence = () => {
                                 </li>
                             )}
 
-                            {/* Right Dots */}
                             {page < totalPages - 2 && (
                                 <li className="page-item disabled">
                                     <span className="page-link">...</span>
                                 </li>
                             )}
 
-                            {/* Last Page */}
                             {totalPages > 1 && (
                                 <li
-                                    className={`page-item ${
-                                        page === totalPages ? "active" : ""
-                                    }`}
+                                    className={`page-item ${page === totalPages ? "active" : ""}`}
                                 >
                                     <button
                                         className="page-link"
                                         onClick={() =>
                                             fetchGeofenceData(
                                                 totalPages,
-                                                searchTerm
+                                                debouncedSearchTerm,
                                             )
                                         }
                                     >
@@ -1257,16 +1257,16 @@ const Geofence = () => {
                                 </li>
                             )}
 
-                            {/* Next */}
                             <li
-                                className={`page-item ${
-                                    page === totalPages ? "disabled" : ""
-                                }`}
+                                className={`page-item ${page === totalPages ? "disabled" : ""}`}
                             >
                                 <button
                                     className="page-link"
                                     onClick={() =>
-                                        fetchGeofenceData(page + 1, searchTerm)
+                                        fetchGeofenceData(
+                                            page + 1,
+                                            debouncedSearchTerm,
+                                        )
                                     }
                                     disabled={page === totalPages}
                                 >
@@ -1348,15 +1348,23 @@ const Geofence = () => {
                                 <div className="ms-auto">
                                     <div
                                         className="input-group input-group-sm"
-                                        style={{ width: "200px" }}
+                                        style={{
+                                            width: "200px",
+                                            position: "relative",
+                                        }}
                                     >
                                         <span className="input-group-text">
                                             <i className="bx bx-search"></i>
+                                            {/* {loading ? (
+                                                <BiLoaderAlt className="spin" />
+                                            ) : (
+                                                <i className="bx bx-search"></i>
+                                            )} */}
                                         </span>
                                         <input
                                             type="text"
                                             className="form-control"
-                                            placeholder="Search..."
+                                            placeholder="Search center name..."
                                             value={searchTerm}
                                             onChange={(e) =>
                                                 setSearchTerm(e.target.value)
@@ -1387,9 +1395,9 @@ const Geofence = () => {
                                     )
                                 ) : (
                                     <div className="p-4 text-center text-muted">
-                                        No items found.{" "}
-                                        {searchTerm &&
-                                            "Try adjusting your search."}
+                                        No items found.
+                                        {debouncedSearchTerm &&
+                                            " Try adjusting your search."}
                                     </div>
                                 )}
                             </div>

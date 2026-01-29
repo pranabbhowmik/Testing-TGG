@@ -3815,7 +3815,7 @@ const TripReport = () => {
             { color: "#CF0F0F", label: "Historical Diversion" },
             { color: "#ffeb3b", label: "Live Diversion" },
         ],
-        []
+        [],
     );
 
     // Get token
@@ -3850,7 +3850,7 @@ const TripReport = () => {
             const ratio = (zoom - minZoom) / (maxZoom - minZoom);
             return Math.round(minWidth + (maxWidth - minWidth) * ratio);
         },
-        [tripDetails]
+        [tripDetails],
     );
 
     // Function to calculate minimum distance from a point to the planned route vertices (in km)
@@ -3867,14 +3867,15 @@ const TripReport = () => {
     const computeStopStatuses = useCallback(() => {
         if (!stops.length) return;
         const threshold = 0.1; // 100 meters
+        console.log("Computing stop statuses with stops:", stops);
         const newStatuses = stops.map((stop) => ({
             ...stop,
             reached:
                 stop.type === "source"
                     ? true
                     : stop.status === "completed"
-                    ? true
-                    : false,
+                      ? true
+                      : false,
             arrivalTime: null,
         }));
 
@@ -3888,7 +3889,7 @@ const TripReport = () => {
                             pos[0],
                             pos[1],
                             status.lat,
-                            status.lon
+                            status.lon,
                         );
                         if (dist < threshold) {
                             status.arrivalTime = msg.msg_timestamp;
@@ -3931,7 +3932,7 @@ const TripReport = () => {
             const minDist = calculateMinDistanceToRoute(
                 msg.latitude,
                 msg.longitude,
-                routeCoordinates
+                routeCoordinates,
             );
             if (minDist > threshold) {
                 currentSegment.push([msg.latitude, msg.longitude]);
@@ -3961,7 +3962,7 @@ const TripReport = () => {
             const minDist = calculateMinDistanceToRoute(
                 coord[0],
                 coord[1],
-                routeCoordinates
+                routeCoordinates,
             );
             if (minDist > threshold) {
                 currentSegment.push(coord);
@@ -3983,7 +3984,7 @@ const TripReport = () => {
         setLoading(true);
         try {
             const response = await api.get(
-                `/trucksheet/route/list?trip_id=${tripId}`
+                `/trucksheet/route/list?trip_id=${tripId}`,
             );
 
             if (response.data?.status === "success" && response.data?.data) {
@@ -4043,7 +4044,7 @@ const TripReport = () => {
             params.append("page_size", 100); // Fetch up to 100 alerts for the report
 
             const res = await api.get(
-                `vehicle/deviation_alerts?${params.toString()}`
+                `vehicle/deviation_alerts?${params.toString()}`,
             );
             let data = [];
 
@@ -4096,7 +4097,7 @@ const TripReport = () => {
                             "X-Token-ID": apiToken,
                         },
                         body: JSON.stringify(body),
-                    }
+                    },
                 );
 
                 if (!response.ok) return;
@@ -4116,7 +4117,7 @@ const TripReport = () => {
                         .sort(
                             (a, b) =>
                                 new Date(a.msg_timestamp) -
-                                new Date(b.msg_timestamp)
+                                new Date(b.msg_timestamp),
                         );
                     setHistoricalMessages(processed);
                     const coords = processed.map((p) => [
@@ -4129,7 +4130,7 @@ const TripReport = () => {
                 console.error("Messages route error:", err);
             }
         },
-        [apiToken]
+        [apiToken],
     );
 
     // Initial load
@@ -4173,7 +4174,7 @@ const TripReport = () => {
                             "X-Token-ID": apiToken,
                         },
                         body: JSON.stringify(body),
-                    }
+                    },
                 );
 
                 if (!response.ok) return;
@@ -4197,7 +4198,7 @@ const TripReport = () => {
                         const last = prev[prev.length - 1];
                         const dist = Math.hypot(
                             last[0] - newPos[0],
-                            last[1] - newPos[1]
+                            last[1] - newPos[1],
                         );
                         if (dist < 0.00008) return prev; // ignoring small movements
                     }
@@ -4376,8 +4377,8 @@ const TripReport = () => {
                 markerRef.current.setIcon(
                     createRotatingTruckIcon(
                         point.direction || 0,
-                        point.speed > 0
-                    )
+                        point.speed > 0,
+                    ),
                 );
             }
         }, [currentIndex, trackData, interpolateDirection]);
@@ -4413,37 +4414,37 @@ const TripReport = () => {
                         const lat = lerp(
                             startPoint.latitude,
                             endPoint.latitude,
-                            initProgress
+                            initProgress,
                         );
                         const lng = lerp(
                             startPoint.longitude,
                             endPoint.longitude,
-                            initProgress
+                            initProgress,
                         );
                         const initDirection = interpolateDirection(
                             startPoint.direction || 0,
                             endPoint.direction || 0,
-                            initProgress
+                            initProgress,
                         );
                         const initSpeed = lerp(
                             startPoint.speed || 0,
                             endPoint.speed || 0,
-                            initProgress
+                            initProgress,
                         );
                         if (markerRef.current) {
                             markerRef.current.setLatLng([lat, lng]);
                             markerRef.current.setIcon(
                                 createRotatingTruckIcon(
                                     initDirection,
-                                    initSpeed > 0
-                                )
+                                    initSpeed > 0,
+                                ),
                             );
                         }
                     }
                 }
                 const progress = Math.min(
                     1,
-                    (timestamp - startTime) / animationDuration
+                    (timestamp - startTime) / animationDuration,
                 );
                 pausedProgressRef.current = progress;
                 const lat =
@@ -4456,16 +4457,16 @@ const TripReport = () => {
                 const interpolatedDirection = interpolateDirection(
                     startPoint.direction || 0,
                     endPoint.direction || 0,
-                    progress
+                    progress,
                 );
                 const currentSpeed = lerp(
                     startPoint.speed || 0,
                     endPoint.speed || 0,
-                    progress
+                    progress,
                 );
                 const timeElapsed = timeDiff * progress;
                 const currentTime = new Date(
-                    new Date(startPoint.msg_timestamp).getTime() + timeElapsed
+                    new Date(startPoint.msg_timestamp).getTime() + timeElapsed,
                 ).toLocaleString();
                 const currentIgnition =
                     progress < 0.5 ? startPoint.ignition : endPoint.ignition;
@@ -4475,8 +4476,8 @@ const TripReport = () => {
                     markerRef.current.setIcon(
                         createRotatingTruckIcon(
                             interpolatedDirection,
-                            currentSpeed > 0
-                        )
+                            currentSpeed > 0,
+                        ),
                     );
                 }
                 map.panTo([lat, lng], { animate: false, duration: 0 });
@@ -4497,10 +4498,10 @@ const TripReport = () => {
                     }</td></tr>
                     <tr><td style="font-weight: 600;">Time</td><td>${currentTime}</td></tr>
                     <tr><td style="font-weight: 600;">Speed</td><td style="color: #2e7d32; font-weight: bold;">${currentSpeed.toFixed(
-                        1
+                        1,
                     )} km/h</td></tr>
                     <tr><td style="font-weight: 600;">Direction</td><td style="color: #2e7d32; font-weight: bold;">${Math.round(
-                        interpolatedDirection
+                        interpolatedDirection,
                     )}°</td></tr>
                     <tr><td style="font-weight: 600;">Ignition</td><td>${currentIgnition}</td></tr>
                   </tbody>
@@ -4550,19 +4551,19 @@ const TripReport = () => {
             const interpolatedDirection = interpolateDirection(
                 startPoint.direction || 0,
                 endPoint.direction || 0,
-                progress
+                progress,
             );
             const currentSpeed = lerp(
                 startPoint.speed || 0,
                 endPoint.speed || 0,
-                progress
+                progress,
             );
             const timeDiff =
                 new Date(endPoint.msg_timestamp).getTime() -
                 new Date(startPoint.msg_timestamp).getTime();
             const timeElapsed = timeDiff * progress;
             const currentTime = new Date(
-                new Date(startPoint.msg_timestamp).getTime() + timeElapsed
+                new Date(startPoint.msg_timestamp).getTime() + timeElapsed,
             ).toLocaleString();
             const currentIgnition =
                 progress < 0.5 ? startPoint.ignition : endPoint.ignition;
@@ -4577,10 +4578,10 @@ const TripReport = () => {
               }</td></tr>
               <tr><td style="font-weight: 600;">Time</td><td>${currentTime}</td></tr>
               <tr><td style="font-weight: 600;">Speed</td><td style="color: #2e7d32; font-weight: bold;">${currentSpeed.toFixed(
-                  1
+                  1,
               )} km/h</td></tr>
               <tr><td style="font-weight: 600;">Direction</td><td style="color: #2e7d32; font-weight: bold;">${Math.round(
-                  interpolatedDirection
+                  interpolatedDirection,
               )}°</td></tr>
               <tr><td style="font-weight: 600;">Ignition</td><td>${currentIgnition}</td></tr>
             </tbody>
@@ -4605,7 +4606,7 @@ const TripReport = () => {
                 ]}
                 icon={createRotatingTruckIcon(
                     initialDataPoint.direction || 0,
-                    initialDataPoint.speed > 0
+                    initialDataPoint.speed > 0,
                 )}
             />
         );
@@ -4692,7 +4693,7 @@ const TripReport = () => {
                     {trackData.length > 0 && trackData[currentIndex] && (
                         <p className="text-muted small mb-2">
                             {new Date(
-                                trackData[currentIndex].msg_timestamp
+                                trackData[currentIndex].msg_timestamp,
                             ).toLocaleString()}
                         </p>
                     )}
@@ -4740,7 +4741,7 @@ const TripReport = () => {
                                 className="btn btn-sm btn-secondary"
                                 onClick={() =>
                                     setCurrentIndex((i) =>
-                                        Math.min(trackData.length - 1, i + 1)
+                                        Math.min(trackData.length - 1, i + 1),
                                     )
                                 }
                                 disabled={!trackData.length}
@@ -4772,7 +4773,7 @@ const TripReport = () => {
 
         const stopsWithStatus = stopStatuses;
         const sheetsMap = new Map(
-            tripDetails.truckSheets?.map((s) => [s.challanNo, s]) || []
+            tripDetails.truckSheets?.map((s) => [s.challanNo, s]) || [],
         );
 
         return (
@@ -4838,11 +4839,11 @@ const TripReport = () => {
                         ? sheetsMap.get(stop.challanNo)
                         : null;
                     const status = stopsWithStatus.find(
-                        (s) => s.stop_no === stop.stop_no
+                        (s) => s.stop_no === stop.stop_no,
                     );
                     const statusText = status?.reached
                         ? `Reached at ${formatDisplayDateTime(
-                              status.arrivalTime
+                              status.arrivalTime,
                           )}`
                         : "Running";
                     const popupContent = (
@@ -4905,7 +4906,7 @@ const TripReport = () => {
                             position={livePosition}
                             icon={createRotatingTruckIcon(
                                 currentDirection,
-                                currentSpeed > 0
+                                currentSpeed > 0,
                             )}
                         >
                             <Popup>
@@ -5058,7 +5059,7 @@ const TripReport = () => {
         const indexOfFirstAlert = indexOfLastAlert - alertsPerPage;
         const currentAlerts = diversionAlerts.slice(
             indexOfFirstAlert,
-            indexOfLastAlert
+            indexOfLastAlert,
         );
         const totalPages = Math.ceil(diversionAlerts.length / alertsPerPage);
 
@@ -5069,7 +5070,7 @@ const TripReport = () => {
         const selectedStatus = stopStatuses.find(
             (s) =>
                 s.challanNo === selectedSheet?.challanNo ||
-                s.centerId === selectedDestStop.centerId
+                s.centerId === selectedDestStop.centerId,
         );
         const destStatusText = selectedStatus?.reached
             ? `Reached at ${formatDisplayDateTime(selectedStatus.arrivalTime)}`
@@ -5146,13 +5147,13 @@ const TripReport = () => {
                                     const totalSeconds =
                                         tripDetails.total_duration_hr * 3600;
                                     const hours = Math.floor(
-                                        totalSeconds / 3600
+                                        totalSeconds / 3600,
                                     );
                                     const minutes = Math.floor(
-                                        (totalSeconds % 3600) / 60
+                                        (totalSeconds % 3600) / 60,
                                     );
                                     const seconds = Math.floor(
-                                        totalSeconds % 60
+                                        totalSeconds % 60,
                                     );
                                     return `${hours > 0 ? hours + " hr " : ""}${
                                         minutes > 0 ? minutes + " min " : ""
@@ -5229,7 +5230,7 @@ const TripReport = () => {
                                                         ? "Started"
                                                         : "Completed"}{" "}
                                                     {formatDisplayDateTime(
-                                                        status.arrivalTime
+                                                        status.arrivalTime,
                                                     )}
                                                 </span>
                                             ) : (
@@ -5260,7 +5261,7 @@ const TripReport = () => {
                                 value={selectedSheet?.challanNo || ""}
                                 onChange={(e) => {
                                     const sel = truckSheets.find(
-                                        (s) => s.challanNo === e.target.value
+                                        (s) => s.challanNo === e.target.value,
                                     );
                                     setSelectedSheet(sel);
                                 }}
@@ -5352,7 +5353,7 @@ const TripReport = () => {
                                             <tr key={alert.id || index}>
                                                 <td className="fw-semibold">
                                                     {formatDisplayDateTime(
-                                                        alert.timestamp
+                                                        alert.timestamp,
                                                     )}
                                                 </td>
                                                 <td>
@@ -5374,7 +5375,7 @@ const TripReport = () => {
                                         Showing {indexOfFirstAlert + 1} to{" "}
                                         {Math.min(
                                             indexOfLastAlert,
-                                            diversionAlerts.length
+                                            diversionAlerts.length,
                                         )}{" "}
                                         of {diversionAlerts.length} entries
                                     </div>
@@ -5394,8 +5395,8 @@ const TripReport = () => {
                                                             (prev) =>
                                                                 Math.max(
                                                                     prev - 1,
-                                                                    1
-                                                                )
+                                                                    1,
+                                                                ),
                                                         )
                                                     }
                                                     disabled={
@@ -5407,7 +5408,7 @@ const TripReport = () => {
                                             </li>
                                             {Array.from(
                                                 { length: totalPages },
-                                                (_, i) => i + 1
+                                                (_, i) => i + 1,
                                             ).map((page) => (
                                                 <li
                                                     key={page}
@@ -5422,7 +5423,7 @@ const TripReport = () => {
                                                         className="page-link"
                                                         onClick={() =>
                                                             setCurrentAlertPage(
-                                                                page
+                                                                page,
                                                             )
                                                         }
                                                     >
@@ -5445,8 +5446,8 @@ const TripReport = () => {
                                                             (prev) =>
                                                                 Math.min(
                                                                     prev + 1,
-                                                                    totalPages
-                                                                )
+                                                                    totalPages,
+                                                                ),
                                                         )
                                                     }
                                                     disabled={

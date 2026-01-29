@@ -939,7 +939,6 @@
 // export default VehicleRegistration;
 
 //*--------------04 nov 2025
-
 import React, { useState, useEffect, useMemo, useRef } from "react";
 import { useSearchParams } from "react-router-dom";
 import Select from "react-select";
@@ -958,24 +957,16 @@ const pad2 = (n) => String(n).padStart(2, "0");
 
 const formatDisplayDateTime = (s) => {
     if (!s) return "N/A";
-    // If the input is already in dd-mm-yyyy HH:MM:SS format, just remove the seconds
     if (s.match(/^\d{2}-\d{2}-\d{4} \d{2}:\d{2}:\d{2}$/)) {
         return s.replace(/:\d{2}$/, "");
     }
-    // Otherwise, fall back to original Date parsing
     const d = new Date(s);
     if (isNaN(d)) return "N/A";
-    return `${pad2(d.getDate())}-${pad2(
-        d.getMonth() + 1
-    )}-${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
+    return `${pad2(d.getDate())}-${pad2(d.getMonth() + 1)}-${d.getFullYear()} ${pad2(d.getHours())}:${pad2(d.getMinutes())}`;
 };
 
 const toParamT = (date) =>
-    `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(
-        date.getDate()
-    )}T${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(
-        date.getSeconds()
-    )}`;
+    `${date.getFullYear()}-${pad2(date.getMonth() + 1)}-${pad2(date.getDate())}T${pad2(date.getHours())}:${pad2(date.getMinutes())}:${pad2(date.getSeconds())}`;
 
 const dayStartT = (dateStr) => {
     const d = new Date(dateStr);
@@ -992,7 +983,6 @@ const dayEndT = (dateStr) => {
 const VehicleRegistration = () => {
     const [searchParams, setSearchParams] = useSearchParams();
 
-    // State variables
     const [fromDate, setFromDate] = useState("");
     const [toDate, setToDate] = useState("");
     const [selectedVehicleRegNo, setSelectedVehicleRegNo] = useState(null);
@@ -1004,16 +994,16 @@ const VehicleRegistration = () => {
     const [error, setError] = useState("");
     const [vehicleRegNoOptions, setVehicleRegNoOptions] = useState([]);
     const [districtNameOptions, setDistrictNameOptions] = useState([]);
-    const [deviceTypeOptions, setDeviceTypeOptions] = useState([]);
     const [page, setPage] = useState(1);
-    const limit = 10;
+    const pageSize = 10;
+    const [serverTotal, setServerTotal] = useState(0);
     const [isAccordionOpen, setIsAccordionOpen] = useState(false);
     const [searchTerm, setSearchTerm] = useState("");
     const [formData, setFormData] = useState({
         id: null,
         vehicleNo: "",
         imeiNo: "",
-        deviceType: "",
+        deviceType: "AIS140",
         district: "",
         districtId: "",
         driverName: "",
@@ -1031,62 +1021,73 @@ const VehicleRegistration = () => {
     const [dataLoaded, setDataLoaded] = useState(false);
     const [loggedUser, setLoggedUser] = useState(null);
     const [isAuthorized, setIsAuthorized] = useState(false);
-    const isInitialMount = useRef(true);
 
-    // Fetch vehicles function
+    // ────────────────────────────────────────────────
+    //   Fetch vehicles
+    // ────────────────────────────────────────────────
     const fetchVehicles = async ({
         fromDate: f,
         toDate: t,
         vehicleNo,
         districtId,
         status,
+        search,
+        page,
+        size,
     }) => {
         setLoading(true);
         setError("");
         try {
             const params = new URLSearchParams();
+            params.append("page", page);
+            params.append("size", size);
 
             if (f) params.append("fromdate", dayStartT(f));
             if (t) params.append("todate", dayEndT(t));
             if (vehicleNo) params.append("vehicleNo", vehicleNo);
+            if (search) params.append("search", search);
 
             if (districtId) {
                 const distOption = districtNameOptions.find(
-                    (o) => o.value === districtId
+                    (o) => o.value === districtId,
                 );
                 if (distOption) params.append("district", distOption.label);
             }
 
             if (status) params.append("online_status", status);
 
-            const res = await api.get(`vehicle/list?${params.toString()}`);
+            const res = await api.get(`vehicle_new/list?${params.toString()}`);
 
             if (res.data.status === "success" && Array.isArray(res.data.data)) {
                 setAllVehicles(
                     res.data.data.sort(
                         (a, b) =>
-                            new Date(b.created_at) - new Date(a.created_at)
-                    )
+                            new Date(b.created_at) - new Date(a.created_at),
+                    ),
                 );
+                setServerTotal(res.data.pagination.total_items);
             } else {
                 throw new Error(
-                    res.data.message || "Invalid response from server"
+                    res.data.message || "Invalid response from server",
                 );
             }
         } catch (err) {
             setError(
                 err?.response?.data?.message ||
                     err.message ||
-                    "Failed to load vehicles"
+                    "Failed to load vehicles",
             );
             setAllVehicles([]);
+            setServerTotal(0);
         } finally {
             setLoading(false);
             setAutoFilterLoading(false);
         }
     };
 
-    // Initial data loading
+    // ────────────────────────────────────────────────
+    //   Initial data load (districts, vehicles, URL params)
+    // ────────────────────────────────────────────────
     useEffect(() => {
         const initialize = async () => {
             setLoading(true);
@@ -1095,31 +1096,28 @@ const VehicleRegistration = () => {
             if (userData) {
                 setLoggedUser(userData);
                 const allowedRoles = ["admin", "oem", "oem-executive"];
-                const isAuthorized =
+                setIsAuthorized(
                     userData.roles?.some((role) =>
-                        allowedRoles.includes(role.name.toLowerCase())
-                    ) || false;
-                setIsAuthorized(isAuthorized);
+                        allowedRoles.includes(role.name.toLowerCase()),
+                    ) || false,
+                );
+                setApiToken(userData?.api_token || "");
             }
-            const token = userData?.api_token;
-            if (token) {
-                setApiToken(token);
-            }
+
             try {
                 // Load districts
                 const districtRes = await api.get("district/list");
                 if (Array.isArray(districtRes.data)) {
                     const districtOptions = districtRes.data.map((d) => ({
-                        value: Number(d.code), // ensure integer
+                        value: Number(d.code),
                         label: d.name,
-                        id: d.id,
+                        id: d.code,
                     }));
-
                     setDistrictNameOptions(districtOptions);
                 }
 
-                // Load vehicle names
-                const vehicleNamesRes = await api.get("vehicle/list");
+                // Load vehicle numbers
+                const vehicleNamesRes = await api.get("/vehicle_names");
                 if (
                     vehicleNamesRes.data?.status === "success" &&
                     Array.isArray(vehicleNamesRes.data.data)
@@ -1133,205 +1131,102 @@ const VehicleRegistration = () => {
                     setVehicleRegNoOptions(vehicleOptions);
                 }
 
-                // Load device types
-                const deviceModule = await import(
-                    "../data/deviceTypeOptions.json"
-                );
-                const dt = deviceModule?.default ?? [];
-                if (dt.length > 0) {
-                    const deviceOptions = dt.map((item) =>
-                        typeof item === "string"
-                            ? { value: item, label: item }
-                            : item
-                    );
-                    setDeviceTypeOptions(deviceOptions);
-                }
-
-                // Get URL params
+                // Read URL params
                 const fromParam = searchParams.get("fromDate") || "";
                 const toParam = searchParams.get("toDate") || "";
                 const districtIdParam = searchParams.get("districtId");
                 const statusParam = searchParams.get("online_status");
                 const vehicleNoParam = searchParams.get("vehicleNo");
+                const searchParam = searchParams.get("search") || "";
 
-                // Prepare params for initial fetch
-                const params = new URLSearchParams();
-
-                if (fromParam) params.append("fromdate", dayStartT(fromParam));
-                if (toParam) params.append("todate", dayEndT(toParam));
-                if (vehicleNoParam) params.append("vehicleNo", vehicleNoParam);
-
-                if (districtIdParam) {
-                    const distOption = districtRes.data.find(
-                        (d) => Number(d.code) === Number(districtIdParam)
-                    );
-
-                    if (distOption) {
-                        params.append("district", distOption.name);
-                    }
-                }
-
-                if (statusParam) params.append("online_status", statusParam);
-
-                // Initial vehicle fetch
-                const vehicleListRes = await api.get(
-                    `vehicle/list?${params.toString()}`
-                );
-                if (
-                    vehicleListRes.data.status === "success" &&
-                    Array.isArray(vehicleListRes.data.data)
-                ) {
-                    setAllVehicles(
-                        vehicleListRes.data.data.sort(
-                            (a, b) =>
-                                new Date(b.created_at) - new Date(a.created_at)
-                        )
-                    );
-                } else {
-                    throw new Error(
-                        vehicleListRes.data.message ||
-                            "Invalid response from server"
-                    );
-                }
-
-                // Set filter states after initial fetch
                 setFromDate(fromParam);
                 setToDate(toParam);
-                setSelectedDistrictId(Number(districtIdParam) || null);
-
+                setSelectedDistrictId(
+                    districtIdParam ? Number(districtIdParam) : null,
+                );
                 setSelectedStatus(statusParam || null);
                 setSelectedVehicleRegNo(vehicleNoParam || null);
+                setSearchTerm(searchParam);
 
-                // Set dataLoaded after everything
+                // Initial fetch
+                await fetchVehicles({
+                    fromDate: fromParam,
+                    toDate: toParam,
+                    vehicleNo: vehicleNoParam,
+                    districtId: districtIdParam
+                        ? Number(districtIdParam)
+                        : null,
+                    status: statusParam,
+                    search: searchParam,
+                    page: 1,
+                    size: pageSize,
+                });
+
                 setDataLoaded(true);
             } catch (err) {
                 toast.error("Failed to load initial page data.");
                 setError("Could not load initial data.");
-                setAllVehicles([]);
             } finally {
                 setLoading(false);
             }
         };
-        initialize();
-    }, []);
 
-    // Auto-filtering effect - triggers on filter changes
+        initialize();
+    }, []); // ← only once on mount
+
+    // Reset page to 1 when filters change
+    useEffect(() => {
+        if (!dataLoaded) return;
+        setPage(1);
+    }, [
+        dataLoaded,
+        fromDate,
+        toDate,
+        selectedVehicleRegNo,
+        selectedDistrictId,
+        selectedStatus,
+        searchTerm,
+    ]);
+
+    // Main data fetching effect (debounced)
     useEffect(() => {
         if (!dataLoaded) return;
 
-        if (isInitialMount.current) {
-            isInitialMount.current = false;
-            return;
-        }
-
         const timer = setTimeout(() => {
-            if (
-                (fromDate && toDate) ||
-                selectedDistrictId ||
-                selectedStatus ||
-                selectedVehicleRegNo
-            ) {
-                setAutoFilterLoading(true);
-                handleApplyClickWithoutPageReset();
-            } else if (
-                fromDate === "" &&
-                toDate === "" &&
-                !selectedDistrictId &&
-                !selectedStatus &&
-                !selectedVehicleRegNo
-            ) {
-                // If all filters are cleared, fetch all vehicles
-                setAutoFilterLoading(true);
-                handleApplyClickWithoutPageReset();
-            }
-        }, 600); // 600ms debounce
+            setAutoFilterLoading(true);
+            fetchVehicles({
+                fromDate,
+                toDate,
+                vehicleNo: selectedVehicleRegNo,
+                districtId: selectedDistrictId,
+                status: selectedStatus,
+                search: searchTerm.trim(),
+                page,
+                size: pageSize,
+            });
+        }, 400);
 
         return () => clearTimeout(timer);
     }, [
+        dataLoaded,
         fromDate,
         toDate,
+        selectedVehicleRegNo,
         selectedDistrictId,
         selectedStatus,
-        selectedVehicleRegNo,
-        dataLoaded,
+        searchTerm,
+        page,
     ]);
 
-    // Filter change handlers - don't reset page
-    const handleVehicleNoChange = (opt) => {
+    // ────────────────────────────────────────────────
+    //   Filter handlers
+    // ────────────────────────────────────────────────
+    const handleVehicleNoChange = (opt) =>
         setSelectedVehicleRegNo(opt?.value ?? null);
-    };
-
-    const handleDistrictChange = (opt) => {
+    const handleDistrictChange = (opt) =>
         setSelectedDistrictId(opt?.value ?? null);
-    };
+    const handleStatusChange = (opt) => setSelectedStatus(opt?.value ?? null);
 
-    const handleStatusChange = (opt) => {
-        setSelectedStatus(opt?.value ?? null);
-    };
-
-    // Fetch without resetting page (for auto-filtering)
-    const handleApplyClickWithoutPageReset = async () => {
-        // Validate date range
-        if (fromDate && toDate && new Date(fromDate) > new Date(toDate)) {
-            toast.error("From date cannot be after To date");
-            return;
-        }
-
-        // Update URL params
-        const newParams = new URLSearchParams();
-
-        if (fromDate) newParams.set("fromDate", fromDate);
-        if (toDate) newParams.set("toDate", toDate);
-        if (selectedDistrictId) newParams.set("districtId", selectedDistrictId);
-        if (selectedStatus) newParams.set("online_status", selectedStatus);
-        if (selectedVehicleRegNo)
-            newParams.set("vehicleNo", selectedVehicleRegNo);
-
-        setSearchParams(newParams);
-
-        // Fetch data
-        await fetchVehicles({
-            fromDate,
-            toDate,
-            vehicleNo: selectedVehicleRegNo,
-            districtId: selectedDistrictId,
-            status: selectedStatus,
-        });
-    };
-
-    // Manual apply with page reset
-    const handleApplyClick = async () => {
-        // Validate date range
-        if (fromDate && toDate && new Date(fromDate) > new Date(toDate)) {
-            toast.error("From date cannot be after To date");
-            return;
-        }
-
-        // Update URL params
-        const newParams = new URLSearchParams();
-
-        if (fromDate) newParams.set("fromDate", fromDate);
-        if (toDate) newParams.set("toDate", toDate);
-        if (selectedDistrictId) newParams.set("districtId", selectedDistrictId);
-        if (selectedStatus) newParams.set("online_status", selectedStatus);
-        if (selectedVehicleRegNo)
-            newParams.set("vehicleNo", selectedVehicleRegNo);
-
-        setSearchParams(newParams);
-
-        // Fetch data
-        await fetchVehicles({
-            fromDate,
-            toDate,
-            vehicleNo: selectedVehicleRegNo,
-            districtId: selectedDistrictId,
-            status: selectedStatus,
-        });
-
-        setPage(1); // Reset page on manual submit
-    };
-
-    // Reset filters
     const handleResetClick = () => {
         setFromDate("");
         setToDate("");
@@ -1340,76 +1235,44 @@ const VehicleRegistration = () => {
         setSelectedStatus(null);
         setSearchTerm("");
         setPage(1);
-        setSearchParams(new URLSearchParams()); // Clear all params
-
-        // Fetch all vehicles
-        fetchVehicles({
-            fromDate: "",
-            toDate: "",
-            status: null,
-        });
+        setSearchParams(new URLSearchParams());
     };
 
-    // Memoized data processing
+    // ────────────────────────────────────────────────
+    //   Memoized values
+    // ────────────────────────────────────────────────
     const districtIdToName = useMemo(
         () =>
             districtNameOptions.reduce(
                 (acc, d) => ({ ...acc, [d.value]: d.label }),
-                {}
+                {},
             ),
-        [districtNameOptions]
+        [districtNameOptions],
     );
 
-    // Search filtering
-    const searchedVehicles = useMemo(() => {
-        const s = searchTerm.trim().toLowerCase();
-        if (!s) return allVehicles;
-        return allVehicles.filter((v) =>
-            [
-                v.vehicleNo,
-                v.imeiNo,
-                v.deviceType,
-                v.district,
-                v.driverName,
-                v.driverNo,
-                v.license,
-                v.online_status,
-            ].some((val) =>
-                String(val || "")
-                    .toLowerCase()
-                    .includes(s)
-            )
-        );
-    }, [allVehicles, searchTerm]);
-
-    // Sorting
     const sortedVehicles = useMemo(() => {
-        let sortableItems = [...searchedVehicles];
-        if (sortConfig.key !== null) {
+        let sortableItems = [...allVehicles];
+        if (sortConfig.key) {
             sortableItems.sort((a, b) => {
-                if (a[sortConfig.key] < b[sortConfig.key]) {
+                if (a[sortConfig.key] < b[sortConfig.key])
                     return sortConfig.direction === "asc" ? -1 : 1;
-                }
-                if (a[sortConfig.key] > b[sortConfig.key]) {
+                if (a[sortConfig.key] > b[sortConfig.key])
                     return sortConfig.direction === "asc" ? 1 : -1;
-                }
                 return 0;
             });
         }
         return sortableItems;
-    }, [searchedVehicles, sortConfig]);
+    }, [allVehicles, sortConfig]);
 
-    // Pagination
-    const totalItems = sortedVehicles.length;
-    const totalPages = Math.max(1, Math.ceil(totalItems / limit));
-    const paginatedVehicles = useMemo(
-        () => sortedVehicles.slice((page - 1) * limit, page * limit),
-        [sortedVehicles, page, limit]
-    );
-    const startItem = totalItems === 0 ? 0 : (page - 1) * limit + 1;
-    const endItem = Math.min(page * limit, totalItems);
+    // Pagination values
+    const totalItems = serverTotal;
+    const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+    const startItem = totalItems === 0 ? 0 : (page - 1) * pageSize + 1;
+    const endItem = Math.min(startItem + pageSize - 1, totalItems);
 
-    // Form handlers
+    // ────────────────────────────────────────────────
+    //   Form logic (unchanged)
+    // ────────────────────────────────────────────────
     const handleInputChange = (e) => {
         const { name, value } = e.target;
         if (name === "phoneNumber" || name === "driverNo") {
@@ -1421,12 +1284,6 @@ const VehicleRegistration = () => {
             setFormData((prev) => ({ ...prev, [name]: value }));
         }
     };
-
-    const handleSelectChange = (name, option) =>
-        setFormData((prev) => ({
-            ...prev,
-            [name]: option ? option.value : "",
-        }));
 
     const handleDistrictSelect = (option) =>
         setFormData((prev) => ({
@@ -1479,17 +1336,27 @@ const VehicleRegistration = () => {
             };
             const res = await api.post(
                 "vehicle",
-                formData.id ? { ...payload, id: formData.id } : payload
+                formData.id ? { ...payload, id: formData.id } : payload,
             );
             if (res.data.status === "success") {
                 toast.success(
-                    formData.id ? "Vehicle updated!" : "Vehicle registered!"
+                    formData.id ? "Vehicle updated!" : "Vehicle registered!",
                 );
                 resetForm();
-                await handleApplyClickWithoutPageReset();
+                setPage(1);
+                fetchVehicles({
+                    fromDate,
+                    toDate,
+                    vehicleNo: selectedVehicleRegNo,
+                    districtId: selectedDistrictId,
+                    status: selectedStatus,
+                    search: searchTerm.trim(),
+                    page: 1,
+                    size: pageSize,
+                });
             } else {
                 throw new Error(
-                    res.data.message || "An unknown error occurred."
+                    res.data.message || "An unknown error occurred.",
                 );
             }
         } catch (err) {
@@ -1509,7 +1376,7 @@ const VehicleRegistration = () => {
             id: null,
             vehicleNo: "",
             imeiNo: "",
-            deviceType: "",
+            deviceType: "AIS140",
             district: "",
             districtId: "",
             driverName: "",
@@ -1525,7 +1392,7 @@ const VehicleRegistration = () => {
             id: vehicle.id,
             vehicleNo: vehicle.vehicleNo || "",
             imeiNo: vehicle.imeiNo || "",
-            deviceType: vehicle.deviceType || "",
+            deviceType: vehicle.deviceType || "AIS140",
             district:
                 vehicle.district || districtIdToName[vehicle.districtId] || "",
             districtId: vehicle.districtId ? String(vehicle.districtId) : "",
@@ -1538,7 +1405,6 @@ const VehicleRegistration = () => {
         window.scrollTo({ top: 0, behavior: "smooth" });
     };
 
-    // Sorting
     const handleSort = (key) => {
         let direction = "asc";
         if (sortConfig.key === key && sortConfig.direction === "asc") {
@@ -1552,7 +1418,7 @@ const VehicleRegistration = () => {
         return sortConfig.direction === "asc" ? "↑" : "↓";
     };
 
-    // Exports
+    // Export functions (unchanged)
     const handleExportExcel = () => {
         const dataToExport = sortedVehicles.map((v, i) => ({
             "S.No": i + 1,
@@ -1563,11 +1429,11 @@ const VehicleRegistration = () => {
                 v.online_status === "online"
                     ? "Online"
                     : v.online_status === "offline"
-                    ? "Offline"
-                    : "N/A",
+                      ? "Offline"
+                      : "N/A",
             District: v.district || districtIdToName[v.districtId] || "N/A",
             "Created Date": formatDisplayDateTime(
-                v.created_at || v.createdAt || v.updated_at
+                v.created_at || v.createdAt || v.updated_at,
             ),
         }));
         const ws = XLSX.utils.json_to_sheet(dataToExport);
@@ -1597,11 +1463,11 @@ const VehicleRegistration = () => {
                 v.online_status === "online"
                     ? "Online"
                     : v.online_status === "offline"
-                    ? "Offline"
-                    : "N/A",
+                      ? "Offline"
+                      : "N/A",
                 v.district || districtIdToName[v.districtId] || "N/A",
                 formatDisplayDateTime(
-                    v.created_at || v.createdAt || v.updated_at
+                    v.created_at || v.createdAt || v.updated_at,
                 ),
             ]);
             doc.text("Vehicles Report", 40, 30);
@@ -1630,49 +1496,23 @@ const VehicleRegistration = () => {
             padding: "4px 8px",
             lineHeight: "16px",
         }),
-        menu: (p) => ({ ...p, zIndex: 9999, paddingTop: 0, paddingBottom: 0 }),
-        menuList: (p) => ({
-            ...p,
-            maxHeight: 120,
-            paddingTop: 0,
-            paddingBottom: 0,
-        }),
+        menu: (p) => ({ ...p, zIndex: 9999 }),
+        menuList: (p) => ({ ...p, maxHeight: 120 }),
     };
 
-    // Status options
     const statusOptions = [
         { value: "online", label: "Online" },
         { value: "offline", label: "Offline" },
     ];
 
     return (
-        <div className="dashboard-container ">
-            <div className=" p-3 mb-5">
+        <div className="dashboard-container">
+            <div className="p-3 mb-5">
                 <ToastContainer
                     position="top-right"
                     autoClose={3000}
                     hideProgressBar={false}
                 />
-
-                {/* Auto-filter loading indicator */}
-                {/* {autoFilterLoading && (
-                    <div
-                        className="alert alert-info alert-dismissible fade show py-2 mb-2"
-                        role="alert"
-                    >
-                        <div className="d-flex align-items-center">
-                            <div
-                                className="spinner-border spinner-border-sm me-2"
-                                role="status"
-                            >
-                                <span className="visually-hidden">
-                                    Loading...
-                                </span>
-                            </div>
-                            <small className="mb-0">Updating results...</small>
-                        </div>
-                    </div>
-                )} */}
 
                 {/* Accordion Form */}
                 {isAuthorized && (
@@ -1683,8 +1523,6 @@ const VehicleRegistration = () => {
                                 color: "#fff",
                                 fontWeight: "600",
                                 fontSize: "15px",
-                                borderTopLeftRadius: "6px",
-                                borderTopRightRadius: "6px",
                             }}
                         >
                             <div>
@@ -1730,24 +1568,11 @@ const VehicleRegistration = () => {
                                         Device Type{" "}
                                         <span className="text-danger">*</span>
                                     </label>
-                                    <Select
-                                        options={deviceTypeOptions}
-                                        value={
-                                            deviceTypeOptions.find(
-                                                (o) =>
-                                                    o.value ===
-                                                    formData.deviceType
-                                            ) || null
-                                        }
-                                        onChange={(opt) =>
-                                            handleSelectChange(
-                                                "deviceType",
-                                                opt
-                                            )
-                                        }
-                                        isClearable
-                                        placeholder="Select Device"
-                                        styles={customSelectStyles}
+                                    <input
+                                        name="deviceType"
+                                        className="form-control form-control-sm"
+                                        value={formData.deviceType}
+                                        readOnly
                                     />
                                 </div>
                                 <div className="col-12 col-sm-6 col-md-4 col-lg-2">
@@ -1762,7 +1587,7 @@ const VehicleRegistration = () => {
                                                 ? districtNameOptions.find(
                                                       (o) =>
                                                           o.value ===
-                                                          formData.districtId
+                                                          formData.districtId,
                                                   )
                                                 : null
                                         }
@@ -1786,19 +1611,17 @@ const VehicleRegistration = () => {
                                     />
                                 </div>
                                 <div className="col-12 col-sm-6 col-md-4 col-lg-2 d-flex gap-1 align-items-end">
-                                    <div className=" d-flex justify-content-start gap-2 mt-4 align-items-center">
-                                        <button
-                                            className="btn btn-primary btn-sm"
-                                            onClick={handleFormSubmit}
-                                            disabled={formLoading}
-                                        >
-                                            {formLoading
-                                                ? "Saving..."
-                                                : formData.id
-                                                ? "Update"
-                                                : "Register "}
-                                        </button>
-                                    </div>
+                                    <button
+                                        className="btn btn-primary btn-sm"
+                                        onClick={handleFormSubmit}
+                                        disabled={formLoading}
+                                    >
+                                        {formLoading
+                                            ? "Saving..."
+                                            : formData.id
+                                              ? "Update"
+                                              : "Register"}
+                                    </button>
                                 </div>
                             </div>
                         </div>
@@ -1815,7 +1638,7 @@ const VehicleRegistration = () => {
                             options={vehicleRegNoOptions}
                             value={
                                 vehicleRegNoOptions.find(
-                                    (o) => o.value === selectedVehicleRegNo
+                                    (o) => o.value === selectedVehicleRegNo,
                                 ) || null
                             }
                             onChange={handleVehicleNoChange}
@@ -1833,19 +1656,14 @@ const VehicleRegistration = () => {
                             value={
                                 selectedDistrictId
                                     ? districtNameOptions.find(
-                                          (o) => o.value === selectedDistrictId
+                                          (o) => o.value === selectedDistrictId,
                                       ) || null
                                     : null
                             }
                             onChange={handleDistrictChange}
                             isClearable
                             styles={customSelectStyles}
-                            isLoading={districtLoading}
-                            placeholder={
-                                districtLoading
-                                    ? "Loading..."
-                                    : "Select District"
-                            }
+                            placeholder="Select District"
                         />
                     </div>
                     <div className="col-md-2">
@@ -1857,7 +1675,7 @@ const VehicleRegistration = () => {
                             value={
                                 selectedStatus
                                     ? statusOptions.find(
-                                          (o) => o.value === selectedStatus
+                                          (o) => o.value === selectedStatus,
                                       ) || null
                                     : null
                             }
@@ -1879,7 +1697,6 @@ const VehicleRegistration = () => {
                             onChange={(e) => setFromDate(e.target.value)}
                         />
                     </div>
-
                     <div className="col-md-2">
                         <label className="form-label fs-12 fw-bold">
                             To Date
@@ -1892,15 +1709,6 @@ const VehicleRegistration = () => {
                             onChange={(e) => setToDate(e.target.value)}
                         />
                     </div>
-                    {/* <div className="col-md-1 d-flex gap-1 align-items-end">
-                        <button
-                            className="btn btn-primary btn-sm"
-                            onClick={handleApplyClick}
-                            disabled={loading}
-                        >
-                            Apply
-                        </button>
-                    </div> */}
                     <div className="col-md-1 d-flex gap-1 align-items-end">
                         <button
                             className="btn btn-secondary btn-sm"
@@ -1911,7 +1719,7 @@ const VehicleRegistration = () => {
                     </div>
                 </div>
 
-                {/* Table */}
+                {/* Table & Pagination */}
                 <div className="card mt-3">
                     <div className="d-flex justify-content-between align-items-center mb-2">
                         <div className="d-flex gap-2">
@@ -1931,19 +1739,14 @@ const VehicleRegistration = () => {
                                 <i className="bx bxs-file-pdf me-1"></i> PDF
                             </button>
                         </div>
-                        <div className="d-flex gap-2">
-                            <div style={{ minWidth: 200 }}>
-                                <input
-                                    type="text"
-                                    className="form-control form-control-sm"
-                                    placeholder="Search ..."
-                                    value={searchTerm}
-                                    onChange={(e) => {
-                                        setSearchTerm(e.target.value);
-                                        setPage(1);
-                                    }}
-                                />
-                            </div>
+                        <div style={{ minWidth: 200 }}>
+                            <input
+                                type="text"
+                                className="form-control form-control-sm"
+                                placeholder="Search ..."
+                                value={searchTerm}
+                                onChange={(e) => setSearchTerm(e.target.value)}
+                            />
                         </div>
                     </div>
 
@@ -2000,7 +1803,7 @@ const VehicleRegistration = () => {
                                 {loading ? (
                                     <tr>
                                         <td
-                                            colSpan="8"
+                                            colSpan="7"
                                             className="text-center py-4"
                                         >
                                             <img
@@ -2013,7 +1816,7 @@ const VehicleRegistration = () => {
                                 ) : error ? (
                                     <tr>
                                         <td
-                                            colSpan="8"
+                                            colSpan="7"
                                             className="text-center text-danger py-3"
                                         >
                                             {error}
@@ -2022,18 +1825,16 @@ const VehicleRegistration = () => {
                                 ) : totalItems === 0 ? (
                                     <tr>
                                         <td
-                                            colSpan="8"
+                                            colSpan="7"
                                             className="text-center py-4 text-muted"
                                         >
                                             No vehicles found
                                         </td>
                                     </tr>
                                 ) : (
-                                    paginatedVehicles.map((v, i) => (
+                                    sortedVehicles.map((v, i) => (
                                         <tr key={v.id}>
-                                            <td>
-                                                {(page - 1) * limit + i + 1}
-                                            </td>
+                                            <td>{startItem + i}</td>
                                             <td>{v.vehicleNo}</td>
                                             <td>{v.imeiNo}</td>
                                             <td>{v.deviceType}</td>
@@ -2062,7 +1863,7 @@ const VehicleRegistration = () => {
                                             </td>
                                             <td>
                                                 {formatDisplayDateTime(
-                                                    v.created_at
+                                                    v.created_at,
                                                 )}
                                             </td>
                                         </tr>
@@ -2077,111 +1878,64 @@ const VehicleRegistration = () => {
                                     ? "No items"
                                     : `Showing ${startItem} to ${endItem} of ${totalItems} entries`}
                             </div>
-                            {totalItems > 0 && (
-                                <div className="d-flex justify-content-center">
-                                    <div
-                                        className="btn-group"
-                                        role="group"
-                                        aria-label="Pagination Buttons"
-                                    >
-                                        <button
-                                            className="btn btn-outline-primary btn-sm"
-                                            disabled={page === 1}
-                                            onClick={() =>
-                                                setPage((p) =>
-                                                    Math.max(1, p - 1)
-                                                )
-                                            }
-                                        >
-                                            Previous
-                                        </button>
-                                        {[1, 2].map(
-                                            (pno) =>
-                                                pno <= totalPages && (
-                                                    <button
-                                                        key={pno}
-                                                        className={`btn btn-sm ${
-                                                            pno === page
-                                                                ? "btn-primary"
-                                                                : "btn-outline-primary"
-                                                        }`}
-                                                        onClick={() =>
-                                                            setPage(pno)
-                                                        }
-                                                    >
-                                                        {pno}
-                                                    </button>
-                                                )
-                                        )}
-                                        {totalPages > 4 && page > 3 && (
-                                            <button
-                                                className="btn btn-outline-secondary btn-sm"
-                                                disabled
-                                            >
-                                                ...
-                                            </button>
-                                        )}
 
-                                        {[...Array(totalPages)]
-                                            .map((_, i) => i + 1)
-                                            .filter(
-                                                (pno) =>
-                                                    pno > 2 &&
-                                                    pno < totalPages - 1 &&
-                                                    Math.abs(page - pno) <= 1
-                                            )
-                                            .map((pno) => (
+                            {totalItems > 0 && (
+                                <div className="btn-group" role="group">
+                                    <button
+                                        className="btn btn-outline-primary btn-sm"
+                                        disabled={page === 1}
+                                        onClick={() =>
+                                            setPage((p) => Math.max(1, p - 1))
+                                        }
+                                    >
+                                        Previous
+                                    </button>
+
+                                    {[...Array(totalPages)].map((_, i) => {
+                                        const pno = i + 1;
+                                        if (
+                                            pno === 1 ||
+                                            pno === totalPages ||
+                                            (pno >= page - 1 && pno <= page + 1)
+                                        ) {
+                                            return (
                                                 <button
                                                     key={pno}
-                                                    className={`btn btn-sm ${
-                                                        pno === page
-                                                            ? "btn-primary"
-                                                            : "btn-outline-primary"
-                                                    }`}
+                                                    className={`btn btn-sm ${pno === page ? "btn-primary" : "btn-outline-primary"}`}
                                                     onClick={() => setPage(pno)}
                                                 >
                                                     {pno}
                                                 </button>
-                                            ))}
-                                        {totalPages > 4 &&
-                                            page < totalPages - 2 && (
+                                            );
+                                        }
+                                        if (
+                                            pno === page - 2 ||
+                                            pno === page + 2
+                                        ) {
+                                            return (
                                                 <button
-                                                    className="btn btn-outline-secondary btn-sm"
+                                                    key={pno}
+                                                    className="btn btn-sm btn-outline-secondary"
                                                     disabled
                                                 >
                                                     ...
                                                 </button>
-                                            )}
-                                        {[totalPages - 1, totalPages].map(
-                                            (pno) =>
-                                                pno > 2 && (
-                                                    <button
-                                                        key={pno}
-                                                        className={`btn btn-sm ${
-                                                            pno === page
-                                                                ? "btn-primary"
-                                                                : "btn-outline-primary"
-                                                        }`}
-                                                        onClick={() =>
-                                                            setPage(pno)
-                                                        }
-                                                    >
-                                                        {pno}
-                                                    </button>
-                                                )
-                                        )}
-                                        <button
-                                            className="btn btn-outline-primary btn-sm"
-                                            disabled={page === totalPages}
-                                            onClick={() =>
-                                                setPage((p) =>
-                                                    Math.min(totalPages, p + 1)
-                                                )
-                                            }
-                                        >
-                                            Next
-                                        </button>
-                                    </div>
+                                            );
+                                        }
+                                        return null;
+                                    })}
+
+                                    <button
+                                        className="btn btn-outline-primary btn-sm"
+                                        disabled={page === totalPages}
+                                        onClick={() =>
+                                            setPage((p) =>
+                                                Math.min(totalPages, p + 1),
+                                            )
+                                        }
+                                    >
+                                        Next
+                                    </button>
                                 </div>
                             )}
                         </div>
